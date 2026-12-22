@@ -37,7 +37,8 @@ KILL_AT, RESTORE_AT, TOTAL, GAP_S = 20, 55, 90, 0.25
 async def drill(db: str, fault: str) -> dict:
     cfg = copy.deepcopy(load_config())
     cfg.reliability.breaker.cooldown_s = 5.0
-    cfg.cache_ttl_s = 0  # every request must reach a provider, or the drill proves nothing
+    for route in cfg.routes.values():  # every request must reach a provider, or the drill proves nothing
+        route.cache = False
     gw = Gateway(cfg, db_path=db)
     cases = load_cases("dev") + load_cases("blind")
     timeline, started = [], time.monotonic()
@@ -46,8 +47,7 @@ async def drill(db: str, fault: str) -> dict:
             mock.set_fault("mock-primary", fault)
         if n == RESTORE_AT:
             mock.set_fault("mock-primary", None)
-        body = request_body(cases[n % len(cases)])
-        body["temperature"] = 0.2  # sampled requests skip the exact cache
+        body = request_body(cases[n % len(cases)])  # recorded Gemini answers, cache off
         t0 = time.perf_counter()
         try:
             result = await gw.handle(body, "rw-demo-console")

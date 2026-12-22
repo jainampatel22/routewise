@@ -68,9 +68,9 @@ export default function Landing() {
       <section className="relative">
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-120px] h-[520px] w-[1100px] -translate-x-1/2 blur-3xl"
           style={{ background: "radial-gradient(40% 55% at 38% 45%, rgba(59,179,196,0.35), transparent 70%), radial-gradient(38% 50% at 64% 40%, rgba(242,120,92,0.30), transparent 70%)" }} />
-        <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-20 text-center sm:px-8 sm:pt-28">
+        <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-20 text-center sm:px-8 sm:pt-28">
           <span className="pill pill-neutral bg-white/80">OpenAI-compatible LLM gateway · eval-gated routing</span>
-          <h1 className="mt-6 text-[40px] font-medium leading-[1.05] tracking-[-0.03em] sm:text-[68px]">
+          <h1 className="mx-auto mt-6 max-w-4xl text-[40px] font-medium leading-[1.05] tracking-[-0.03em] sm:text-[64px]">
             Pay for the strong model only when the answer <span className="accent-serif">needs</span> it
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed">
@@ -187,6 +187,9 @@ export default function Landing() {
               <BigNum value={`${Math.round((1 - r.cost_vs_strong) * 100)}%`} label="lower cost than always-strong on the blind set" />
               <BigNum value={`${Math.round(r.strong_share * 100)}%`} label="of blind answers came from the strong tier" />
               <BigNum value={String(snap.evals?.live_calls ?? "-")} label="real Gemini calls for every eval run, recorded and replayed" />
+            </div>
+            <div className="card mt-6 p-5 text-[14px] leading-relaxed">
+              <span className="font-medium text-ink">What the numbers say.</span> On these prompts the cheap tier was already enough: always-cheap passed {cheap.passed}/{cheap.cases} at {Math.round(cheap.cost_vs_strong * 100)}% of the strong cost, and routewise at {Math.round(r.cost_vs_strong * 100)}%. The difference is the router sending high-stakes replies (fraud, RBI, prompt injection) to the strong tier as a policy. The checks caught no cheap failure on the blind set and one on the dev set (a summary that dropped a UTR). I report this as it is: the next step is harder prompts from real traffic, not a retuned router.
             </div>
             <div className="card mt-6">
               <div className="border-b border-line px-5 py-4 text-[14px] font-medium">Blind set, 48 prompts</div>

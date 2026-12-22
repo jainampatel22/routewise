@@ -31,6 +31,11 @@ export default function EvalsPage() {
         <p className="text-ink">Same prompts, three strategies, real Gemini answers.</p>
         <p className="mt-1">Cheap tier: {data.models?.cheap}. Strong tier: {data.models?.strong}. Every answer was recorded from a real call and replayed, so <code className="num">make eval</code> gives these numbers offline. Real Gemini calls made for all eval runs so far: <span className="num text-ink">{data.live_calls}</span>. A pass needs every deterministic check in the case to pass. &quot;Flagged&quot; means the gateway returned the failed answer marked needs_review; &quot;silent&quot; means it did not notice.</p>
       </div>
+      {data.blind && (
+        <div className="card border-amber-200 bg-amber-50/40 p-5 text-[13px] leading-relaxed">
+          <span className="font-medium text-ink">Read this first.</span> Always-cheap passed every case here, at a lower cost than routewise. The router sent 6 high-stakes blind replies to the strong tier and they were right, but so were the cheap answers. On this workload the measured win is checks plus escalation on failure, not pre-routing. The blind set was not used to change the router.
+        </div>
+      )}
       {data.blind && <SetCard title="Blind set (48 prompts)" sub="Written and hash-frozen before any gateway code. Never used for tuning." summary={data.blind} />}
       <SetCard title="Dev set (30 prompts)" sub="Used to tune the router signals and thresholds." summary={data.dev} />
     </div>

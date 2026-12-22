@@ -26,6 +26,10 @@ DB = Path(os.environ.get("ROUTEWISE_DB") or ROOT / "data" / "routewise.db")
 async def main() -> None:
     for suffix in ("", "-wal", "-shm"):
         Path(str(DB) + suffix).unlink(missing_ok=True)
+    # The drill first, so the newest traces on the dashboard are the recorded Gemini answers.
+    subprocess.run([sys.executable, str(ROOT / "drills" / "kill_primary.py"), "--db", str(DB)],
+                   check=True, stdout=subprocess.DEVNULL)
+    print(f"ran the kill-primary drill on {DB}")
     gw = Gateway(load_config(), db_path=DB)
     cases = load_cases("dev") + load_cases("blind")
     served = refused = 0
@@ -38,9 +42,6 @@ async def main() -> None:
         except GatewayError:
             refused += 1
     print(f"seeded {served} requests on support-console, {refused} budget refusals on qa-bot")
-    subprocess.run([sys.executable, str(ROOT / "drills" / "kill_primary.py"), "--db", str(DB)],
-                   check=True, stdout=subprocess.DEVNULL)
-    print(f"ran the kill-primary drill on {DB}")
 
 
 if __name__ == "__main__":

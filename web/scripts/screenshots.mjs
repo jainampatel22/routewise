@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const base = process.env.WEB_URL || "http://localhost:3401";
 const docs = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "docs");
-const browser = await chromium.launch();
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined });
 const desk = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 
 async function shot(page, path, name, opts = {}) {

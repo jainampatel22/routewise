@@ -157,9 +157,9 @@
   "served_by_backup_while_down": 35,
   "requests_that_paid_retries": 3,
   "requests_that_skipped_primary_fast": 32,
-  "max_latency_while_down_ms": 1753,
-  "median_latency_while_down_ms": 93,
+  "max_latency_while_down_ms": 1528,
+  "median_latency_while_down_ms": 97,
   "first_request_on_primary_after_restore": 65,
-  "seconds_from_restore_to_primary": 3.47
+  "seconds_from_restore_to_primary": 3.41
  }
 }

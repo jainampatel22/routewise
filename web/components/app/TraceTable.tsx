@@ -10,7 +10,7 @@ export function TraceTable({ traces, onSelect, selected }: { traces: Trace[] | n
   if (!traces.length) return <Empty icon={<Inbox size={18} />} text="No requests yet. Run make seed or send one to /v1/chat/completions." />;
   return (
     <div className="max-h-[560px] overflow-auto">
-      <table className="w-full min-w-[860px] text-left text-[13px]">
+      <table className="w-full min-w-[860px] whitespace-nowrap text-left text-[13px]">
         <thead className="sticky top-0 z-10 bg-white text-muted">
           <tr className="border-b border-line">
             <th className="px-4 py-3 font-medium">Time</th>

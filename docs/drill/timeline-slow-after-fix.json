@@ -7,10 +7,10 @@
   "served_by_backup_while_down": 35,
   "requests_that_paid_retries": 5,
   "requests_that_skipped_primary_fast": 30,
-  "max_latency_while_down_ms": 2146,
-  "median_latency_while_down_ms": 93,
+  "max_latency_while_down_ms": 2152,
+  "median_latency_while_down_ms": 97,
   "first_request_on_primary_after_restore": 67,
-  "seconds_from_restore_to_primary": 4.16
+  "seconds_from_restore_to_primary": 4.11
  },
  "timeline": [
   {
@@ -31,7 +31,7 @@
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 48,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -39,11 +39,11 @@
   },
   {
    "n": 2,
-   "t_s": 0.63,
+   "t_s": 0.64,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 44,
+   "latency_ms": 48,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -51,11 +51,11 @@
   },
   {
    "n": 3,
-   "t_s": 0.93,
+   "t_s": 0.94,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 48,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -63,7 +63,19 @@
   },
   {
    "n": 4,
-   "t_s": 1.22,
+   "t_s": 1.24,
+   "primary": "up",
+   "served_by": "mock-cheap",
+   "outcome": "ok",
+   "latency_ms": 48,
+   "breaker": "closed",
+   "path": [
+    "mock-cheap: ok"
+   ]
+  },
+  {
+   "n": 5,
+   "t_s": 1.54,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -74,24 +86,12 @@
    ]
   },
   {
-   "n": 5,
-   "t_s": 1.52,
-   "primary": "up",
-   "served_by": "mock-cheap",
-   "outcome": "ok",
-   "latency_ms": 45,
-   "breaker": "closed",
-   "path": [
-    "mock-cheap: ok"
-   ]
-  },
-  {
    "n": 6,
-   "t_s": 1.81,
+   "t_s": 1.84,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 44,
+   "latency_ms": 47,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -99,11 +99,11 @@
   },
   {
    "n": 7,
-   "t_s": 2.11,
+   "t_s": 2.13,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 45,
+   "latency_ms": 46,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -111,11 +111,11 @@
   },
   {
    "n": 8,
-   "t_s": 2.4,
+   "t_s": 2.44,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 45,
+   "latency_ms": 49,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -123,7 +123,7 @@
   },
   {
    "n": 9,
-   "t_s": 2.7,
+   "t_s": 2.73,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -135,11 +135,11 @@
   },
   {
    "n": 10,
-   "t_s": 3.0,
+   "t_s": 3.03,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 46,
+   "latency_ms": 47,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -147,19 +147,19 @@
   },
   {
    "n": 11,
-   "t_s": 3.29,
+   "t_s": 3.33,
    "primary": "up",
-   "served_by": "mock-strong",
+   "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 44,
+   "latency_ms": 48,
    "breaker": "closed",
    "path": [
-    "mock-strong: ok"
+    "mock-cheap: ok"
    ]
   },
   {
    "n": 12,
-   "t_s": 3.59,
+   "t_s": 3.63,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -171,7 +171,67 @@
   },
   {
    "n": 13,
-   "t_s": 3.89,
+   "t_s": 3.93,
+   "primary": "up",
+   "served_by": "mock-cheap",
+   "outcome": "ok",
+   "latency_ms": 50,
+   "breaker": "closed",
+   "path": [
+    "mock-cheap: ok"
+   ]
+  },
+  {
+   "n": 14,
+   "t_s": 4.23,
+   "primary": "up",
+   "served_by": "mock-cheap",
+   "outcome": "ok",
+   "latency_ms": 49,
+   "breaker": "closed",
+   "path": [
+    "mock-cheap: ok"
+   ]
+  },
+  {
+   "n": 15,
+   "t_s": 4.53,
+   "primary": "up",
+   "served_by": "mock-cheap",
+   "outcome": "ok",
+   "latency_ms": 45,
+   "breaker": "closed",
+   "path": [
+    "mock-cheap: ok"
+   ]
+  },
+  {
+   "n": 16,
+   "t_s": 4.82,
+   "primary": "up",
+   "served_by": "mock-cheap",
+   "outcome": "ok",
+   "latency_ms": 45,
+   "breaker": "closed",
+   "path": [
+    "mock-cheap: ok"
+   ]
+  },
+  {
+   "n": 17,
+   "t_s": 5.12,
+   "primary": "up",
+   "served_by": "mock-strong",
+   "outcome": "ok",
+   "latency_ms": 44,
+   "breaker": "closed",
+   "path": [
+    "mock-strong: ok"
+   ]
+  },
+  {
+   "n": 18,
+   "t_s": 5.41,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -182,72 +242,12 @@
    ]
   },
   {
-   "n": 14,
-   "t_s": 4.18,
-   "primary": "up",
-   "served_by": "mock-strong",
-   "outcome": "ok",
-   "latency_ms": 43,
-   "breaker": "closed",
-   "path": [
-    "mock-strong: ok"
-   ]
-  },
-  {
-   "n": 15,
-   "t_s": 4.47,
-   "primary": "up",
-   "served_by": "mock-cheap",
-   "outcome": "ok",
-   "latency_ms": 43,
-   "breaker": "closed",
-   "path": [
-    "mock-cheap: ok"
-   ]
-  },
-  {
-   "n": 16,
-   "t_s": 4.77,
-   "primary": "up",
-   "served_by": "mock-cheap",
-   "outcome": "ok",
-   "latency_ms": 42,
-   "breaker": "closed",
-   "path": [
-    "mock-cheap: ok"
-   ]
-  },
-  {
-   "n": 17,
-   "t_s": 5.06,
-   "primary": "up",
-   "served_by": "mock-strong",
-   "outcome": "ok",
-   "latency_ms": 43,
-   "breaker": "closed",
-   "path": [
-    "mock-strong: ok"
-   ]
-  },
-  {
-   "n": 18,
-   "t_s": 5.36,
-   "primary": "up",
-   "served_by": "mock-cheap",
-   "outcome": "ok",
-   "latency_ms": 42,
-   "breaker": "closed",
-   "path": [
-    "mock-cheap: ok"
-   ]
-  },
-  {
    "n": 19,
-   "t_s": 5.65,
+   "t_s": 5.71,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 45,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -255,11 +255,11 @@
   },
   {
    "n": 20,
-   "t_s": 8.05,
+   "t_s": 8.11,
    "primary": "down",
    "served_by": "mock-strong-backup",
    "outcome": "ok",
-   "latency_ms": 2145,
+   "latency_ms": 2147,
    "breaker": "closed",
    "path": [
     "mock-strong: failed: timeout",
@@ -268,11 +268,11 @@
   },
   {
    "n": 21,
-   "t_s": 10.45,
+   "t_s": 10.51,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 2146,
+   "latency_ms": 2145,
    "breaker": "closed",
    "path": [
     "mock-cheap: failed: timeout",
@@ -281,11 +281,11 @@
   },
   {
    "n": 22,
-   "t_s": 12.84,
+   "t_s": 12.91,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 2143,
+   "latency_ms": 2152,
    "breaker": "open",
    "path": [
     "mock-cheap: failed: timeout",
@@ -294,11 +294,63 @@
   },
   {
    "n": 23,
-   "t_s": 13.28,
+   "t_s": 13.25,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 93,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 24,
+   "t_s": 13.6,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 96,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 25,
+   "t_s": 13.95,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 93,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 26,
+   "t_s": 14.29,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 94,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 27,
+   "t_s": 14.73,
    "primary": "down",
    "served_by": "mock-strong-backup",
    "outcome": "ok",
-   "latency_ms": 191,
+   "latency_ms": 186,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -308,12 +360,12 @@
    ]
   },
   {
-   "n": 24,
-   "t_s": 13.63,
+   "n": 28,
+   "t_s": 15.08,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 94,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -321,21 +373,8 @@
    ]
   },
   {
-   "n": 25,
-   "t_s": 13.97,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 92,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 26,
-   "t_s": 14.32,
+   "n": 29,
+   "t_s": 15.42,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
@@ -347,51 +386,12 @@
    ]
   },
   {
-   "n": 27,
-   "t_s": 14.66,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 92,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 28,
-   "t_s": 15.01,
+   "n": 30,
+   "t_s": 15.77,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
    "latency_ms": 93,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 29,
-   "t_s": 15.35,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 94,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 30,
-   "t_s": 15.7,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 94,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -400,11 +400,11 @@
   },
   {
    "n": 31,
-   "t_s": 16.08,
+   "t_s": 16.12,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 128,
+   "latency_ms": 99,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -413,11 +413,11 @@
   },
   {
    "n": 32,
-   "t_s": 16.43,
+   "t_s": 16.47,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 96,
+   "latency_ms": 97,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -426,11 +426,11 @@
   },
   {
    "n": 33,
-   "t_s": 16.78,
+   "t_s": 16.82,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 97,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -439,7 +439,20 @@
   },
   {
    "n": 34,
-   "t_s": 17.13,
+   "t_s": 17.16,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 97,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 35,
+   "t_s": 17.51,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
@@ -451,25 +464,12 @@
    ]
   },
   {
-   "n": 35,
-   "t_s": 17.47,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 93,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
    "n": 36,
-   "t_s": 17.82,
+   "t_s": 17.86,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 94,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -478,11 +478,11 @@
   },
   {
    "n": 37,
-   "t_s": 20.21,
+   "t_s": 20.26,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 2142,
+   "latency_ms": 2148,
    "breaker": "open",
    "path": [
     "mock-cheap: failed: timeout",
@@ -491,11 +491,11 @@
   },
   {
    "n": 38,
-   "t_s": 20.55,
+   "t_s": 20.6,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 94,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -504,11 +504,11 @@
   },
   {
    "n": 39,
-   "t_s": 20.9,
+   "t_s": 20.95,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 97,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -517,11 +517,11 @@
   },
   {
    "n": 40,
-   "t_s": 21.24,
+   "t_s": 21.3,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 100,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -530,11 +530,11 @@
   },
   {
    "n": 41,
-   "t_s": 21.59,
+   "t_s": 21.65,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 99,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -543,7 +543,7 @@
   },
   {
    "n": 42,
-   "t_s": 21.93,
+   "t_s": 22.0,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
@@ -556,11 +556,11 @@
   },
   {
    "n": 43,
-   "t_s": 22.27,
+   "t_s": 22.35,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 98,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -569,11 +569,11 @@
   },
   {
    "n": 44,
-   "t_s": 22.62,
+   "t_s": 22.7,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 102,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -582,24 +582,24 @@
   },
   {
    "n": 45,
-   "t_s": 22.96,
+   "t_s": 23.05,
    "primary": "down",
-   "served_by": "mock-strong-backup",
+   "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 94,
+   "latency_ms": 99,
    "breaker": "open",
    "path": [
-    "mock-strong: skipped: breaker open",
-    "mock-strong-backup: ok"
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
    ]
   },
   {
    "n": 46,
-   "t_s": 23.31,
+   "t_s": 23.4,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 99,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -608,11 +608,11 @@
   },
   {
    "n": 47,
-   "t_s": 23.65,
+   "t_s": 23.75,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 97,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -621,7 +621,85 @@
   },
   {
    "n": 48,
-   "t_s": 24.0,
+   "t_s": 24.1,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 100,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 49,
+   "t_s": 24.45,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 100,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 50,
+   "t_s": 24.81,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 99,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 51,
+   "t_s": 25.15,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 99,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: skipped: breaker open",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 52,
+   "t_s": 27.55,
+   "primary": "down",
+   "served_by": "mock-cheap-backup",
+   "outcome": "ok",
+   "latency_ms": 2145,
+   "breaker": "open",
+   "path": [
+    "mock-cheap: failed: timeout",
+    "mock-cheap-backup: ok"
+   ]
+  },
+  {
+   "n": 53,
+   "t_s": 27.9,
+   "primary": "down",
+   "served_by": "mock-strong-backup",
+   "outcome": "ok",
+   "latency_ms": 96,
+   "breaker": "open",
+   "path": [
+    "mock-strong: skipped: breaker open",
+    "mock-strong-backup: ok"
+   ]
+  },
+  {
+   "n": 54,
+   "t_s": 28.25,
    "primary": "down",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
@@ -633,12 +711,12 @@
    ]
   },
   {
-   "n": 49,
-   "t_s": 24.34,
-   "primary": "down",
+   "n": 55,
+   "t_s": 28.6,
+   "primary": "up",
    "served_by": "mock-strong-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 97,
    "breaker": "open",
    "path": [
     "mock-strong: skipped: breaker open",
@@ -646,12 +724,38 @@
    ]
   },
   {
-   "n": 50,
-   "t_s": 24.69,
-   "primary": "down",
+   "n": 56,
+   "t_s": 28.94,
+   "primary": "up",
+   "served_by": "mock-strong-backup",
+   "outcome": "ok",
+   "latency_ms": 96,
+   "breaker": "open",
+   "path": [
+    "mock-strong: skipped: breaker open",
+    "mock-strong-backup: ok"
+   ]
+  },
+  {
+   "n": 57,
+   "t_s": 29.29,
+   "primary": "up",
+   "served_by": "mock-strong-backup",
+   "outcome": "ok",
+   "latency_ms": 95,
+   "breaker": "open",
+   "path": [
+    "mock-strong: skipped: breaker open",
+    "mock-strong-backup: ok"
+   ]
+  },
+  {
+   "n": 58,
+   "t_s": 29.64,
+   "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 93,
+   "latency_ms": 98,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -659,9 +763,9 @@
    ]
   },
   {
-   "n": 51,
-   "t_s": 25.03,
-   "primary": "down",
+   "n": 59,
+   "t_s": 29.99,
+   "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
    "latency_ms": 96,
@@ -672,118 +776,12 @@
    ]
   },
   {
-   "n": 52,
-   "t_s": 27.43,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 2143,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: failed: timeout",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 53,
-   "t_s": 27.77,
-   "primary": "down",
-   "served_by": "mock-strong-backup",
-   "outcome": "ok",
-   "latency_ms": 92,
-   "breaker": "open",
-   "path": [
-    "mock-strong: skipped: breaker open",
-    "mock-strong-backup: ok"
-   ]
-  },
-  {
-   "n": 54,
-   "t_s": 28.12,
-   "primary": "down",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 92,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 55,
-   "t_s": 28.46,
-   "primary": "up",
-   "served_by": "mock-strong-backup",
-   "outcome": "ok",
-   "latency_ms": 92,
-   "breaker": "open",
-   "path": [
-    "mock-strong: skipped: breaker open",
-    "mock-strong-backup: ok"
-   ]
-  },
-  {
-   "n": 56,
-   "t_s": 28.8,
-   "primary": "up",
-   "served_by": "mock-strong-backup",
-   "outcome": "ok",
-   "latency_ms": 92,
-   "breaker": "open",
-   "path": [
-    "mock-strong: skipped: breaker open",
-    "mock-strong-backup: ok"
-   ]
-  },
-  {
-   "n": 57,
-   "t_s": 29.15,
-   "primary": "up",
-   "served_by": "mock-strong-backup",
-   "outcome": "ok",
-   "latency_ms": 91,
-   "breaker": "open",
-   "path": [
-    "mock-strong: skipped: breaker open",
-    "mock-strong-backup: ok"
-   ]
-  },
-  {
-   "n": 58,
-   "t_s": 29.49,
-   "primary": "up",
-   "served_by": "mock-cheap-backup",
-   "outcome": "ok",
-   "latency_ms": 91,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok"
-   ]
-  },
-  {
-   "n": 59,
-   "t_s": 29.92,
-   "primary": "up",
-   "served_by": "mock-strong-backup",
-   "outcome": "ok",
-   "latency_ms": 184,
-   "breaker": "open",
-   "path": [
-    "mock-cheap: skipped: breaker open",
-    "mock-cheap-backup: ok",
-    "mock-strong: skipped: breaker open",
-    "mock-strong-backup: ok"
-   ]
-  },
-  {
    "n": 60,
-   "t_s": 30.27,
+   "t_s": 30.34,
    "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 96,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -792,7 +790,7 @@
   },
   {
    "n": 61,
-   "t_s": 30.61,
+   "t_s": 30.68,
    "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
@@ -805,11 +803,11 @@
   },
   {
    "n": 62,
-   "t_s": 30.95,
+   "t_s": 31.03,
    "primary": "up",
    "served_by": "mock-strong-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 96,
    "breaker": "open",
    "path": [
     "mock-strong: skipped: breaker open",
@@ -818,11 +816,11 @@
   },
   {
    "n": 63,
-   "t_s": 31.3,
+   "t_s": 31.37,
    "primary": "up",
    "served_by": "mock-strong-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 96,
    "breaker": "open",
    "path": [
     "mock-strong: skipped: breaker open",
@@ -831,11 +829,11 @@
   },
   {
    "n": 64,
-   "t_s": 31.64,
+   "t_s": 31.72,
    "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 94,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -844,11 +842,11 @@
   },
   {
    "n": 65,
-   "t_s": 31.98,
+   "t_s": 32.07,
    "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 96,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -857,11 +855,11 @@
   },
   {
    "n": 66,
-   "t_s": 32.33,
+   "t_s": 32.41,
    "primary": "up",
    "served_by": "mock-cheap-backup",
    "outcome": "ok",
-   "latency_ms": 92,
+   "latency_ms": 96,
    "breaker": "open",
    "path": [
     "mock-cheap: skipped: breaker open",
@@ -870,11 +868,11 @@
   },
   {
    "n": 67,
-   "t_s": 32.62,
+   "t_s": 32.71,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 45,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -882,11 +880,11 @@
   },
   {
    "n": 68,
-   "t_s": 32.91,
+   "t_s": 33.01,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 45,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -894,11 +892,11 @@
   },
   {
    "n": 69,
-   "t_s": 33.21,
+   "t_s": 33.31,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 46,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -906,7 +904,7 @@
   },
   {
    "n": 70,
-   "t_s": 33.5,
+   "t_s": 33.6,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -918,7 +916,7 @@
   },
   {
    "n": 71,
-   "t_s": 33.79,
+   "t_s": 33.89,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -930,7 +928,7 @@
   },
   {
    "n": 72,
-   "t_s": 34.09,
+   "t_s": 34.19,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -942,11 +940,11 @@
   },
   {
    "n": 73,
-   "t_s": 34.38,
+   "t_s": 34.48,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 44,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -954,11 +952,11 @@
   },
   {
    "n": 74,
-   "t_s": 34.67,
+   "t_s": 34.78,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 44,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -966,7 +964,7 @@
   },
   {
    "n": 75,
-   "t_s": 34.96,
+   "t_s": 35.07,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -978,11 +976,11 @@
   },
   {
    "n": 76,
-   "t_s": 35.26,
+   "t_s": 35.37,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 45,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -990,11 +988,11 @@
   },
   {
    "n": 77,
-   "t_s": 35.55,
+   "t_s": 35.66,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 42,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1002,11 +1000,11 @@
   },
   {
    "n": 78,
-   "t_s": 35.84,
+   "t_s": 35.96,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 47,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1014,11 +1012,11 @@
   },
   {
    "n": 79,
-   "t_s": 36.14,
+   "t_s": 36.26,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 42,
+   "latency_ms": 43,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1026,11 +1024,11 @@
   },
   {
    "n": 80,
-   "t_s": 36.43,
+   "t_s": 36.55,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 48,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1038,11 +1036,11 @@
   },
   {
    "n": 81,
-   "t_s": 36.73,
+   "t_s": 36.85,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 46,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1050,11 +1048,11 @@
   },
   {
    "n": 82,
-   "t_s": 37.02,
+   "t_s": 37.15,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 47,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1062,11 +1060,11 @@
   },
   {
    "n": 83,
-   "t_s": 37.31,
+   "t_s": 37.45,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 49,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1074,11 +1072,11 @@
   },
   {
    "n": 84,
-   "t_s": 37.61,
+   "t_s": 37.75,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 44,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1086,11 +1084,11 @@
   },
   {
    "n": 85,
-   "t_s": 37.9,
+   "t_s": 38.04,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 46,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1098,7 +1096,7 @@
   },
   {
    "n": 86,
-   "t_s": 38.19,
+   "t_s": 38.34,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
@@ -1110,11 +1108,11 @@
   },
   {
    "n": 87,
-   "t_s": 38.49,
+   "t_s": 38.64,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 49,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1122,11 +1120,11 @@
   },
   {
    "n": 88,
-   "t_s": 38.78,
+   "t_s": 38.94,
    "primary": "up",
    "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 50,
    "breaker": "closed",
    "path": [
     "mock-cheap: ok"
@@ -1134,44 +1132,44 @@
   },
   {
    "n": 89,
-   "t_s": 39.08,
+   "t_s": 39.24,
    "primary": "up",
-   "served_by": "mock-strong",
+   "served_by": "mock-cheap",
    "outcome": "ok",
-   "latency_ms": 43,
+   "latency_ms": 47,
    "breaker": "closed",
    "path": [
-    "mock-strong: ok"
+    "mock-cheap: ok"
    ]
   }
  ],
  "breaker_transitions": [
   {
-   "t_s": 12.75,
+   "t_s": 12.81,
    "state": "open"
   },
   {
-   "t_s": 18.07,
+   "t_s": 18.11,
    "state": "half_open"
   },
   {
-   "t_s": 20.12,
+   "t_s": 20.16,
    "state": "open"
   },
   {
-   "t_s": 25.29,
+   "t_s": 25.41,
    "state": "half_open"
   },
   {
-   "t_s": 27.34,
+   "t_s": 27.46,
    "state": "open"
   },
   {
-   "t_s": 32.58,
+   "t_s": 32.67,
    "state": "half_open"
   },
   {
-   "t_s": 32.62,
+   "t_s": 32.71,
    "state": "closed"
   }
  ]

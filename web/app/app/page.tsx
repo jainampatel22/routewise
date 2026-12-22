@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { ArrowRight, Gauge, GitFork, PiggyBank, ShieldAlert, Timer } from "lucide-react";
 import { TraceTable } from "@/components/app/TraceTable";
-import { ms, pct, usd, useApi, type Stats, type Trace } from "@/lib/api";
+import { pct, usd, useApi, type Stats, type Trace } from "@/lib/api";
 
 function Kpi({ label, value, note, icon }: { label: string; value: string | null; note: string; icon: React.ReactNode }) {
   return (
     <div className="card p-5">
       <div className="flex items-center justify-between text-[13px] text-muted">{label}<span className="text-body">{icon}</span></div>
-      <div className="num mt-3 text-[28px] font-medium tracking-[-0.03em] text-ink">{value ?? <span className="skeleton inline-block h-8 w-24" />}</div>
+      <div className="num mt-3 whitespace-nowrap text-[26px] font-medium tracking-[-0.03em] text-ink">{value ?? <span className="skeleton inline-block h-8 w-24" />}</div>
       <div className="mt-1 text-[12px] text-muted">{note}</div>
     </div>
   );
@@ -25,7 +25,7 @@ export default function Overview() {
           value={s ? `${s.saved_pct}%` : null}
           note={s ? `${usd(s.cost_usd)} spent, ${usd(s.baseline_usd)} estimated baseline` : "loading"} />
         <Kpi label="Latency p50 / p95" icon={<Timer size={16} />}
-          value={s ? `${ms(s.p50_ms)} / ${ms(s.p95_ms)}` : null}
+          value={s ? (s.p95_ms >= 1000 ? `${(s.p50_ms / 1000).toFixed(1)} / ${(s.p95_ms / 1000).toFixed(1)} s` : `${Math.round(s.p50_ms)} / ${Math.round(s.p95_ms)} ms`) : null}
           note={s?.mode === "demo" ? "demo mode: mock replay latency. Real Gemini latency is on Evals" : "model calls only, cache hits excluded"} />
         <Kpi label="Escalation rate" icon={<Gauge size={16} />}
           value={s ? pct(s.escalation_rate) : null} note={s ? `${pct(s.strong_share)} of answers came from the strong tier` : "loading"} />
