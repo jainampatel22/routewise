@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: EMI 4,210 cut twice on 5 Dec for loan ending 7781.\nAgent Sana: Checked, the second debit is a duplicate. Reversal initiated, ref RV-5521. It takes up to 5 working days.\nCustomer: ok"
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "Customer was double-debited INR 4,210 on 5 Dec for loan ending 7781. Agent Sana verified the second charge as a duplicate and initiated a reversal under reference RV-5521, informing the customer it takes up to 5 working days. The refund and final closure of the dispute are still pending.",
+  "input_tokens": 180,
+  "output_tokens": 72,
+  "finish_reason": "stop",
+  "latency_ms": 6055.7
+ }
+}

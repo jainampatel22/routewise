@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: bhai myntra ka refund 1,499 abhi tak nahi aaya\nAgent Kunal: Merchant ne 15 Dec ko refund process kiya hai, ARN 74332216. 5-7 working days lagte hain.\nCustomer: aaj 22 ho gaya, kuch nahi aaya\nAgent Kunal: Aap apne bank ko ARN share kariye, main bhi follow up karta hoon."
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "Customer complains about an uncredited Myntra refund of 1,499 INR. Agent Kunal confirmed merchant processing on 15 Dec with ARN 74332216 and advised a 5-7 working days wait. Customer reported non-receipt on 22 Dec. Kunal asked the customer to share the ARN with their bank and stated internal follow-up is pending.",
+  "input_tokens": 209,
+  "output_tokens": 84,
+  "finish_reason": "stop",
+  "latency_ms": 1175.9
+ }
+}

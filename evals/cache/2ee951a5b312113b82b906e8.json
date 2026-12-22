@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: My KYC got rejected twice.\nAgent Rohit: The PAN image was blurry both times. Please upload a clear photo of the original PAN card in good light.\nCustomer: Done, uploaded again just now (21 Dec).\nAgent Rohit: Thanks. Review takes up to 48 hours. I will check tomorrow."
+   }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "high"
+ },
+ "completion": {
+  "text": "Customer's KYC was rejected twice due to a blurry PAN image. Agent advised re-uploading, and the customer uploaded a clear photo on 21 Dec. Pending: 48-hour review of the new PAN document and agent follow-up to verify status.",
+  "input_tokens": 186,
+  "output_tokens": 829,
+  "finish_reason": "stop",
+  "latency_ms": 14607.4
+ }
+}

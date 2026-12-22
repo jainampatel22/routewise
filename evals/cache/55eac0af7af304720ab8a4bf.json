@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: 1) my card is blocked 2) need a statement for Apr-Sep 3) wallet top-up keeps failing\nAgent Dev: 1) The card was blocked after 3 wrong PINs, it unblocked automatically today. 2) Statement sent to your registered email. 3) Top-up failure is a known issue, I logged engineering ticket ENG-4471.\nCustomer: thanks, waiting for the wallet one"
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "Customer reported a blocked card, requested an April-September statement, and wallet top-up failures. Agent unblocked the card after 3 wrong PINs, emailed the statement, and logged engineering ticket ENG-4471 for top-up failures. Card is unblocked and statement sent; wallet top-up issue is still pending resolution by engineering.",
+  "input_tokens": 213,
+  "output_tokens": 72,
+  "finish_reason": "stop",
+  "latency_ms": 9434.4
+ }
+}

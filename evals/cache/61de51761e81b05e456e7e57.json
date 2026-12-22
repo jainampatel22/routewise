@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer (21 Dec 07:10): 18,000 debited at night, I did not do it!!\nAgent Meera (21 Dec 07:14): I have frozen your account now. Please file a complaint on 1930.\nCustomer (21 Dec 09:02): Filed, complaint number 31512260012345.\nAgent Meera (21 Dec 09:20): Noted. Our fraud team is investigating. Zero liability applies as you reported within 3 working days. Expect an update within 10 days."
+   }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "high"
+ },
+ "completion": {
+  "text": "Customer reported an unauthorized debit of ₹18,000. Account is frozen. Cybercrime complaint filed, reference number 31512260012345. Zero liability noted as reported within 3 days. Pending: fraud team investigation and update to the customer within 10 days.",
+  "input_tokens": 259,
+  "output_tokens": 1103,
+  "finish_reason": "stop",
+  "latency_ms": 3491.7
+ }
+}

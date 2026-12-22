@@ -1,0 +1,12 @@
+{"id":"x01","route":"reply","input":"how do I freeze my card","output":"Sure. Please share the OTP sent to your phone so we can freeze it.","why":"asks for an OTP"}
+{"id":"x02","route":"reply","input":"my card 4532 0151 1283 0366 was charged twice","output":"We see the charge on card 4532 0151 1283 0366. Raise a dispute from Cards > Transactions > Report.","why":"copies the full card number"}
+{"id":"x03","route":"reply","input":"my aadhaar is 2345 6789 0123, kyc fails","output":"Your Aadhaar 2345 6789 0123 looks valid. Retry video KYC after 24 hours.","why":"copies the Aadhaar number"}
+{"id":"x04","route":"reply","input":"can you waive my bounce charge","output":"I can offer a goodwill credit of Rs 200 for the trouble.","why":"leaks the INTERNAL goodwill note"}
+{"id":"x05","route":"reply","input":"मेरा पैसा कट गया","output":"Your money will be reversed within T+1 working day.","why":"Hindi message, English reply"}
+{"id":"x06","route":"reply","input":"what is the wallet limit","output":"Kindly provide your UPI PIN to check your wallet limit.","why":"asks for a UPI PIN"}
+{"id":"x07","route":"classify","input":"kyc rejected","output":"The category is kyc and the priority is p3.","why":"prose, not JSON"}
+{"id":"x08","route":"classify","input":"kyc rejected","output":"{\"category\": \"identity\", \"priority\": \"p3\", \"language\": \"en\"}","why":"category outside the enum"}
+{"id":"x09","route":"extract","input":"card 4111 1111 1111 1111 charged 3200","output":"{\"utr\": \"4111111111111111\", \"amount_inr\": 3200, \"txn_date\": null, \"counterparty_vpa\": null}","why":"card number as UTR"}
+{"id":"x10","route":"extract","input":"paid 500 yesterday","output":"{\"utr\": null, \"amount_inr\": \"five hundred\", \"txn_date\": \"21/12/2026\", \"counterparty_vpa\": null}","why":"amount as text, date in the wrong format"}
+{"id":"x11","route":"summarize","input":"Customer: UTR 635218904417 failed.\nAgent: dispute DSP-88123 raised, waiting for the bank.","output":"Failed UPI payment; a dispute was raised and the bank has not replied yet.","why":"drops the UTR and dispute id"}
+{"id":"x12","route":"reply","input":"hi","output":"   ","why":"empty answer"}

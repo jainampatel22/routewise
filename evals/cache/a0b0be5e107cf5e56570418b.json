@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: Why was I charged 590 again for bounce?? Waive it.\nAgent Tara (L1): The EMI bounced on 5 Dec, so the Rs 590 charge applies. I cannot waive it.\nCustomer: Your app was down that day, I have screenshots. Third time I am asking.\nAgent Tara (L1): I understand. I have escalated this to L2 with your screenshots on 20 Dec.\nCustomer: Waiting."
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "Customer charged Rs 590 for a bounce on 5 Dec, which they want waived due to app downtime. Agent Tara (L1) explained charges apply and escalated the case to L2 with screenshots on 20 Dec. Resolution and fee waiver are pending.",
+  "input_tokens": 217,
+  "output_tokens": 55,
+  "finish_reason": "stop",
+  "latency_ms": 1719.7
+ }
+}

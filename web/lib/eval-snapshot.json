@@ -67,13 +67,89 @@
     "silent_failures": true
    }
   },
-  "live_calls": 73,
+  "live_calls": 171,
   "models": {
    "cheap": "gemini-3.5-flash-lite (reasoning_effort none)",
    "strong": "gemini-3.5-flash-lite (reasoning_effort high)"
+  },
+  "blind": {
+   "always-cheap": {
+    "cases": 48,
+    "passed": 48,
+    "pass_rate": 1,
+    "cost_usd": 0.014345,
+    "cost_vs_strong": 0.153,
+    "p50_ms": 4280,
+    "p95_ms": 11616.1,
+    "strong_share": 0,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 0,
+    "by_route": {
+     "classify": "12/12",
+     "extract": "10/10",
+     "reply": "18/18",
+     "summarize": "8/8"
+    }
+   },
+   "always-strong": {
+    "cases": 48,
+    "passed": 48,
+    "pass_rate": 1,
+    "cost_usd": 0.09392,
+    "cost_vs_strong": 1,
+    "p50_ms": 6278.1,
+    "p95_ms": 16446.3,
+    "strong_share": 1,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 0,
+    "by_route": {
+     "classify": "12/12",
+     "extract": "10/10",
+     "reply": "18/18",
+     "summarize": "8/8"
+    }
+   },
+   "routewise": {
+    "cases": 48,
+    "passed": 48,
+    "pass_rate": 1,
+    "cost_usd": 0.02547,
+    "cost_vs_strong": 0.271,
+    "p50_ms": 5266.8,
+    "p95_ms": 11713.7,
+    "strong_share": 0.125,
+    "escalated": 6,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 0,
+    "by_route": {
+     "classify": "12/12",
+     "extract": "10/10",
+     "reply": "18/18",
+     "summarize": "8/8"
+    }
+   },
+   "gates": {
+    "quality": true,
+    "cost": true,
+    "silent_failures": true
+   }
   }
  },
- "seededBugs": null,
+ "seededBugs": {
+  "no-checks": [
+   "checks:0/12 flagged"
+  ],
+  "router-always-cheap": [],
+  "router-always-strong": [
+   "dev:cost",
+   "blind:cost"
+  ]
+ },
  "drill": {
   "requests": 90,
   "failed_requests": 0,

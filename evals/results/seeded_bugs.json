@@ -1,0 +1,10 @@
+{
+ "no-checks": [
+  "checks:0/12 flagged"
+ ],
+ "router-always-cheap": [],
+ "router-always-strong": [
+  "dev:cost",
+  "blind:cost"
+ ]
+}

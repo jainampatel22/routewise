@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: New phone, new SIM, cannot log in. Need to pay rent.\nAgent Aman: Because the SIM changed, a video re-verification is needed. I booked a slot for 23 Dec, 11 am. Keep your PAN and Aadhaar ready.\nCustomer: ok will join"
+   }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "high"
+ },
+ "completion": {
+  "text": "Customer cannot log in to pay rent due to a new phone and SIM change. Agent booked a video re-verification slot for 23 Dec, 11 AM. Pending: Customer must attend the video call with PAN and Aadhaar to complete verification and enable login access.",
+  "input_tokens": 181,
+  "output_tokens": 1096,
+  "finish_reason": "stop",
+  "latency_ms": 3992.3
+ }
+}
