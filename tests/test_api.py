@@ -90,3 +90,18 @@ def test_schema_failure_escalates_to_strong(monkeypatch):
     rw = r.json()["routewise"]
     assert rw["escalation"] == "schema_failure" and rw["tier"] == "strong" and rw["status"] == "ok"
     assert [a["tier"] for a in rw["attempts"]] == ["cheap", "strong"]
+
+
+def test_default_route_streams_straight_through_and_falls_back_before_first_token():
+    from routewise.providers import mock
+
+    mock.set_fault("mock-primary", "down")
+    req = {"model": "routewise/default", "stream": True,
+           "messages": [{"role": "user", "content": "say something"}]}
+    with client.stream("POST", "/v1/chat/completions", json=req, headers=AUTH) as r:
+        lines = [l for l in r.iter_lines() if l.startswith("data:")]
+    assert lines[-1] == "data: [DONE]"
+    first = json.loads(lines[0][5:])
+    assert first["model"] == "mock-cheap"  # served by the backup after the primary refused
+    text = "".join(json.loads(l[5:])["choices"][0]["delta"].get("content", "") for l in lines[:-1])
+    assert text.startswith("Mock answer")

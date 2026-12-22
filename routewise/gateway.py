@@ -1,16 +1,21 @@
-"""The request path: parse, pick a model, call it, shape an OpenAI response."""
+"""The request path: auth, budget, idempotency, cache, route, call with fallback, check, escalate."""
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import AsyncIterator
 
-from .checks import CheckResult, check_output
-from .config import Config
-from .providers import ChatRequest, Completion, ProviderError, build_providers
+from .checks import check_output
+from .config import ROOT, Config, KeyConfig
+from .providers import ChatRequest, ProviderError, build_providers
+from .reliability import AllProvidersFailed, Caller, ChainResult
 from .router import Decision, decide, user_text
+from .store import Store
 
 
 class GatewayError(Exception):
@@ -58,6 +63,10 @@ def resolve_route(cfg: Config, body: dict, route_header: str | None) -> str:
     return name
 
 
+def digest(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
 def openai_body(text: str, model: str, input_tokens: int, output_tokens: int, finish: str = "stop",
                 extra: dict | None = None) -> dict:
     body = {
@@ -83,72 +92,180 @@ def sse_chunk(cid: str, model: str, delta: dict, finish: str | None = None, usag
 
 
 class Gateway:
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, db_path: str | Path | None = None, sleep=None, clock=None):
         self.cfg = cfg
         self.providers = build_providers(cfg)
+        kwargs = {k: v for k, v in (("sleep", sleep), ("clock", clock)) if v}
+        self.caller = Caller(cfg, self.providers, **kwargs)
+        self.store = Store(db_path or os.environ.get("ROUTEWISE_DB") or ROOT / "data" / "routewise.db", cfg.timezone)
+        self.keys = {k.sha256: k for k in cfg.keys}
+        # "What if every call went to the strong tier": the price used for cost saved.
+        self.baseline_model = cfg.models[cfg.tiers["strong"].live[0]]
 
     def health(self) -> dict:
-        return {"status": "ok", "mode": self.cfg.resolved_mode(), "customer": self.cfg.customer}
+        return {"status": "ok", "mode": self.cfg.resolved_mode(), "customer": self.cfg.customer,
+                "breakers": self.caller.breaker_states()}
 
-    def _first_model(self, tier: str) -> str:
-        chain = [m for m in self.cfg.chain(tier) if self.cfg.has_key(m)]
-        if not chain:
-            raise GatewayError(503, "no_provider", f"no {tier} model has a key")
-        return chain[0]
+    def auth(self, api_key: str) -> KeyConfig:
+        key = self.keys.get(hashlib.sha256(api_key.encode()).hexdigest())
+        if not key:
+            raise GatewayError(401, "invalid_api_key", "unknown routewise key")
+        return key
 
-    async def _call(self, model_id: str, req: ChatRequest) -> Completion:
-        m = self.cfg.models[model_id]
-        if m.max_tokens_floor and (req.max_tokens or 0) < m.max_tokens_floor:
-            req = ChatRequest(req.messages, m.max_tokens_floor, req.temperature, req.response_format)
-        return await self.providers[m.provider].complete(req, m.model)
+    def _budget(self, key: KeyConfig) -> bool:
+        """Raises at the hard cap. Returns True past the soft limit (no more escalations)."""
+        spent = self.store.spent_today(key.id)
+        if spent >= key.daily_budget_usd:
+            raise GatewayError(429, "budget_exceeded",
+                               f"key {key.id} spent ${spent:.4f} of its ${key.daily_budget_usd} daily budget",
+                               {"x-routewise-budget-remaining": "0"})
+        return spent >= key.soft_limit * key.daily_budget_usd
 
-    async def _attempt(self, tier: str, route_name: str, req: ChatRequest) -> tuple[str, Completion, CheckResult]:
-        model_id = self._first_model(tier)
+    def _cost(self, model_id: str, input_tokens: int, output_tokens: int) -> tuple[float, float]:
+        cost = self.cfg.models[model_id].cost(input_tokens, output_tokens)
+        return cost, self.baseline_model.cost(input_tokens, output_tokens)
+
+    async def _tier_call(self, tier: str, req: ChatRequest) -> ChainResult:
         try:
-            done = await self._call(model_id, req)
-        except ProviderError as exc:
-            raise GatewayError(502, "provider_error", str(exc))
-        route = self.cfg.routes[route_name]
-        return model_id, done, check_output(self.cfg, route, user_text(req.messages), done.text)
+            return await self.caller.call_chain(tier, req)
+        except AllProvidersFailed as exc:
+            raise GatewayError(503, "all_providers_failed", str(exc))
 
     async def handle(self, body: dict, api_key: str, route_header: str | None = None,
                      tier_header: str | None = None, idempotency_key: str | None = None) -> Result:
+        key = self.auth(api_key)
         req = parse_request(body)
         route_name = resolve_route(self.cfg, body, route_header)
+        if not idempotency_key:
+            return await self._run(key, req, route_name, tier_header)
+
+        body_hash = digest({"body": body, "route": route_name, "tier": tier_header})
+        status, saved = self.store.idem_claim(key.id, idempotency_key, body_hash, self.cfg.idempotency_ttl_s)
+        if status == "replay":
+            return Result(saved["body"], {**saved["headers"], "x-routewise-idempotent-replay": "true"})
+        if status == "mismatch":
+            raise GatewayError(409, "idempotency_key_reused", "this Idempotency-Key was used with a different body")
+        if status == "in_progress":
+            raise GatewayError(409, "idempotency_in_progress", "a request with this Idempotency-Key is running")
+        try:
+            result = await self._run(key, req, route_name, tier_header)
+        except Exception:
+            self.store.idem_release(key.id, idempotency_key)
+            raise
+        self.store.idem_finish(key.id, idempotency_key, {"body": result.body, "headers": result.headers})
+        return result
+
+    async def _run(self, key: KeyConfig, req: ChatRequest, route_name: str, tier_header: str | None) -> Result:
+        started = time.perf_counter()
         route = self.cfg.routes[route_name]
-        if tier_header in ("cheap", "strong"):  # pinned tier: used by the eval baselines, no escalation
+        soft_limited = self._budget(key)
+
+        cacheable = route.cache and not (req.temperature or 0) > 0
+        cache_key = digest({"route": route_name, "tier": tier_header, **req.cache_fields()})
+        if cacheable:
+            hit = self.store.cache_get(cache_key, self.cfg.cache_ttl_s)
+            if hit:
+                hit["routewise"] = {**hit.get("routewise", {}), "cache_hit": True, "cost_usd": 0.0,
+                                    "latency_ms": round((time.perf_counter() - started) * 1000, 1)}
+                return Result(hit, {"x-routewise-cache": "hit", "x-routewise-route": route_name})
+
+        pinned = tier_header in ("cheap", "strong")
+        if pinned:
             decision = Decision(tier_header, 0.0, 1.0, "pinned")
         else:
             decision = decide(route, req.messages)
+            if soft_limited and decision.tier == "strong":
+                decision = Decision("cheap", decision.score, decision.confidence, "budget_soft_limit",
+                                    decision.signals)
+        escalation = decision.reason if decision.tier == "strong" and not pinned else None
 
         attempts = []
-        model_id, done, check = await self._attempt(decision.tier, route_name, req)
-        attempts.append({"tier": decision.tier, "model": model_id, "ok": check.ok, "failures": check.failures})
-        escalation = decision.reason if decision.tier == "strong" and decision.reason != "pinned" else None
-        if not check.ok and decision.tier == "cheap" and decision.reason != "pinned" \
-                and check.kind in route.escalate_on:
+        result = await self._tier_call(decision.tier, req)
+        check = check_output(self.cfg, route, user_text(req.messages), result.done.text)
+        attempts.append((decision.tier, result, check))
+        can_escalate = not pinned and not soft_limited and decision.tier == "cheap"
+        if not check.ok and can_escalate and check.kind in route.escalate_on:
             escalation = check.kind
-            model_id, done, check = await self._attempt("strong", route_name, req)
-            attempts.append({"tier": "strong", "model": model_id, "ok": check.ok, "failures": check.failures})
+            result = await self._tier_call("strong", req)
+            check = check_output(self.cfg, route, user_text(req.messages), result.done.text)
+            attempts.append(("strong", result, check))
 
+        cost = baseline = 0.0
+        for _, r, _ in attempts:
+            c, b = self._cost(r.model_id, r.done.input_tokens, r.done.output_tokens)
+            cost += c
+            baseline += b
+        self.store.add_spend(key.id, cost)
+        in_tok = sum(r.done.input_tokens for _, r, _ in attempts)
+        out_tok = sum(r.done.output_tokens for _, r, _ in attempts)
         extra = {
             "route": route_name,
-            "tier": attempts[-1]["tier"],
-            "model": model_id,
+            "tier": attempts[-1][0],
+            "model": result.model_id,
             "status": "ok" if check.ok else "needs_review",
+            "failures": check.failures,
             "decision": {"reason": decision.reason, "score": decision.score,
                          "confidence": decision.confidence, "signals": decision.signals},
             "escalation": escalation,
-            "attempts": attempts,
+            "attempts": [{"tier": t, "model": r.model_id, "ok": c.ok, "failures": c.failures, "path": r.path}
+                         for t, r, c in attempts],
+            "fallback": any(r.fell_back for _, r, _ in attempts),
+            "cache_hit": False,
+            "cost_usd": round(cost, 8),
+            "baseline_usd": round(baseline, 8),
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1),
         }
-        headers = {"x-routewise-route": route_name, "x-routewise-model": model_id,
-                   "x-routewise-status": extra["status"]}
-        return Result(openai_body(check.text, done.model, done.input_tokens, done.output_tokens, extra=extra),
-                      headers)
+        body = openai_body(check.text, result.done.model, in_tok, out_tok, result.done.finish_reason, extra)
+        headers = {"x-routewise-route": route_name, "x-routewise-model": result.model_id,
+                   "x-routewise-status": extra["status"], "x-routewise-cache": "miss"}
+        if check.ok and cacheable:
+            self.store.cache_put(cache_key, body)
+        return Result(body, headers)
 
-    async def stream(self, body: dict, api_key: str, **kwargs) -> StreamResult:
-        result = await self.handle(body, api_key, **kwargs)
-        return StreamResult(self._replay_as_sse(result.body), result.headers)
+    async def stream(self, body: dict, api_key: str, route_header: str | None = None,
+                     tier_header: str | None = None, idempotency_key: str | None = None) -> StreamResult:
+        route_name = resolve_route(self.cfg, body, route_header)
+        route = self.cfg.routes[route_name]
+        if route.guardrails or route.json_schema:
+            # Checks need the whole answer, so checked routes buffer, check, then stream the result.
+            result = await self.handle(body, api_key, route_header, tier_header, idempotency_key)
+            return StreamResult(self._replay_as_sse(result.body), result.headers)
+        key = self.auth(api_key)
+        req = parse_request(body)
+        self._budget(key)
+        tier = tier_header if tier_header in ("cheap", "strong") else "cheap"
+        return StreamResult(self._passthrough(key, req, tier), {"x-routewise-route": route_name})
+
+    async def _passthrough(self, key: KeyConfig, req: ChatRequest, tier: str) -> AsyncIterator[str]:
+        """Stream straight from the provider. Falls back to the next model only before the first token."""
+        cid = "chatcmpl-" + uuid.uuid4().hex[:24]
+        for model_id in self.cfg.chain(tier):
+            m = self.cfg.models[model_id]
+            breaker = self.caller.breakers[m.provider]
+            if not self.cfg.has_key(model_id) or not breaker.allow():
+                continue
+            chunks = self.providers[m.provider].stream(req, m.model)
+            try:
+                first = await anext(chunks)
+            except ProviderError as err:
+                if err.retryable:
+                    breaker.failure()
+                continue
+            breaker.success()
+            yield sse_chunk(cid, m.model, {"role": "assistant"})
+            usage = None
+            async for chunk in _prepend(first, chunks):
+                if chunk.done:
+                    usage = {"prompt_tokens": chunk.input_tokens, "completion_tokens": chunk.output_tokens,
+                             "total_tokens": chunk.input_tokens + chunk.output_tokens}
+                    self.store.add_spend(key.id, m.cost(chunk.input_tokens, chunk.output_tokens))
+                elif chunk.text:
+                    yield sse_chunk(cid, m.model, {"content": chunk.text})
+            yield sse_chunk(cid, m.model, {}, finish="stop", usage=usage)
+            yield "data: [DONE]\n\n"
+            return
+        err = {"error": {"code": "all_providers_failed", "message": f"every {tier} model failed"}}
+        yield f"data: {json.dumps(err)}\n\n"
 
     @staticmethod
     async def _replay_as_sse(body: dict) -> AsyncIterator[str]:
@@ -161,3 +278,9 @@ class Gateway:
             yield sse_chunk(cid, model, {"content": piece})
         yield sse_chunk(cid, model, {}, finish=body["choices"][0]["finish_reason"], usage=body["usage"])
         yield "data: [DONE]\n\n"
+
+
+async def _prepend(first, rest):
+    yield first
+    async for item in rest:
+        yield item
