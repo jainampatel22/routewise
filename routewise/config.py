@@ -53,7 +53,7 @@ class RouterConfig(BaseModel):
 
 
 Guardrail = Literal["not_empty", "no_secret_request", "no_pii_echo", "no_internal_terms", "match_hindi",
-                    "max_words", "keeps_references"]
+                    "max_words", "keeps_references", "totals_add_up"]
 Escalation = Literal["low_confidence", "predicted_hard", "schema_failure", "guardrail"]
 
 

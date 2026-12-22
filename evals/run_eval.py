@@ -45,7 +45,7 @@ PROMPTS = ROOT / "evals" / "prompts"
 RESULTS = ROOT / "evals" / "results"
 CACHE = ROOT / "evals" / "cache"
 LIVE_LOG = RESULTS / "live_calls.json"
-MAX_TOKENS = {"classify": 200, "extract": 200, "reply": 400, "summarize": 200}
+MAX_TOKENS = {"classify": 200, "extract": 200, "reply": 400, "summarize": 200, "settle": 300}
 STRATEGIES = ["always-cheap", "always-strong", "routewise"]
 BUGS = ("no-checks", "router-always-cheap", "router-always-strong")
 
@@ -60,7 +60,7 @@ GATES = {
 
 def load_cases(name: str) -> list[dict]:
     path = ROOT / "evals" / name / "cases.jsonl"
-    if name == "blind":
+    if name in ("blind", "hard"):
         want = (path.parent / "cases.sha256").read_text().strip()
         got = hashlib.sha256(path.read_bytes()).hexdigest()
         if got != want:
@@ -242,7 +242,7 @@ def print_table(set_name: str, summary: dict) -> None:
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", choices=["dev", "blind"], default="dev")
+    ap.add_argument("--set", choices=["dev", "blind", "hard-dev", "hard"], default="dev")
     ap.add_argument("--record", action="store_true", help="fetch missing answers from real Gemini")
     ap.add_argument("--max-live-calls", type=int, default=0)
     ap.add_argument("--pace", type=float, default=7.0, help="seconds between live calls (free tier)")

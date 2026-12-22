@@ -153,6 +153,42 @@ routes:
         - {type: long_input, weight: 1.0, over: 120}
         - {type: devanagari, weight: 0.5}
 
+  settle:
+    description: What Tijori Pay owes a customer under the settlement rules (JSON, exact amounts)
+    # Wrong arithmetic still parses, so the schema check alone cannot catch it. Two layers: the
+    # router sends requests that look like multi-step date or cap arithmetic straight to strong, and
+    # totals_add_up rejects an answer whose lines do not add up to its total.
+    escalate_on: [low_confidence, predicted_hard, schema_failure, guardrail]
+    guardrails: [not_empty, totals_add_up]
+    json_schema:
+      type: object
+      additionalProperties: false
+      required: [lines, total_inr, needs_specialist]
+      properties:
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [type, amount_inr]
+            properties:
+              type: {enum: [reversal, late_compensation, emi_refund, charge_refund, cashback, wallet_excess]}
+              amount_inr: {type: number, exclusiveMinimum: 0}
+        total_inr: {type: number, minimum: 0}
+        needs_specialist: {type: boolean}
+    # Tuned on evals/hard-dev only. On that set the cheap tier got every failed-payment case wrong
+    # (working days, holidays, the compensation cap) and the multi-payment cashback and conditional
+    # bounce-charge cases too; it was right on single-fact cases (one duplicate EMI, one cashback
+    # payment, one wallet top-up).
+    router:
+      threshold: 2.0
+      margin: 0.5
+      signals:
+        - {type: keywords, weight: 2.0, words: [failed, came back, not back, reversed, reversal]}
+        - {type: keywords, weight: 1.5, words: [bounce]}
+        - {type: number_count, weight: 1.5, over: 3}
+        - {type: keywords, weight: 1.0, words: [two , three , both, each, also, separately, then ]}
+
   default:
     description: Anything else. Cheap tier, no checks, streams straight through.
     escalate_on: []

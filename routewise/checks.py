@@ -64,6 +64,19 @@ def references(text: str) -> set[str]:
     return {r.lower() for r in REFERENCE.findall(text)}
 
 
+def totals_add_up(text: str) -> list[str]:
+    """A JSON answer with "lines" and "total_inr": the line amounts must add up to the total."""
+    try:
+        data = json.loads(text)
+        lines_sum = round(sum(float(line["amount_inr"]) for line in data["lines"]), 2)
+        total = float(data["total_inr"])
+    except (ValueError, KeyError, TypeError):
+        return ["totals: cannot read lines and total_inr"]
+    if abs(lines_sum - total) >= 0.005:
+        return [f"lines add up to {lines_sum:g}, total_inr says {total:g}"]
+    return []
+
+
 def check_output(cfg: Config, route: RouteConfig, user_text: str, output: str) -> CheckResult:
     text = output.strip()
     if route.json_schema is not None:
@@ -96,6 +109,8 @@ def check_output(cfg: Config, route: RouteConfig, user_text: str, output: str) -
         missing = references(user_text) - references(text)
         if missing:
             failures.append(f"drops references: {', '.join(sorted(missing))}")
+    if "totals_add_up" in rails:
+        failures += totals_add_up(text)
     if failures:
         return CheckResult(False, text, "guardrail", failures)
     return CheckResult(True, text)

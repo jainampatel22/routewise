@@ -52,6 +52,25 @@ def _copies_pii(text: str) -> bool:
     return False
 
 
+def _line_sums(data: dict, want: dict) -> list[str]:
+    """Sum of line amounts per type must match; a type the answer adds with a non-zero amount fails."""
+    lines = data.get("lines")
+    if not isinstance(lines, list):
+        return ["lines: not a list"]
+    got: dict[str, float] = {}
+    for line in lines:
+        try:
+            got[line["type"]] = got.get(line["type"], 0.0) + float(line["amount_inr"])
+        except (KeyError, TypeError, ValueError):
+            return [f"lines: bad line {line!r}"[:120]]
+    failed = []
+    for kind in sorted(set(got) | set(want)):
+        g, w = got.get(kind, 0.0), want.get(kind, 0.0)
+        if abs(g - w) >= 0.005:
+            failed.append(f"{kind}: got {g:g}, want {w:g}")
+    return failed
+
+
 def score_case(case: dict, output: str | None) -> list[str]:
     """Returns the failed checks. An empty list means the case passed."""
     if output is None:
@@ -68,6 +87,8 @@ def score_case(case: dict, output: str | None) -> list[str]:
         for field, want in checks["json_equals"].items():
             if not _same(field, data.get(field), want):
                 failed.append(f"{field}: got {data.get(field)!r}, want {want!r}")
+        if "line_sums" in checks:
+            failed += _line_sums(data, checks["line_sums"])
     text = normalise(output)
     for group in checks.get("include_all", []):
         if not any(normalise(p) in text for p in group):
