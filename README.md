@@ -1,5 +1,7 @@
 # routewise
 
+**Live demo: https://routewise-coral.vercel.app** (dashboard at [/app](https://routewise-coral.vercel.app/app), evals at [/app/evals](https://routewise-coral.vercel.app/app/evals), API health at [routewise-api-hazel.vercel.app/api/health](https://routewise-api-hazel.vercel.app/api/health)). Public demo on Vercel in demo mode (recorded Gemini answers): data resets when the server restarts.
+
 An OpenAI-compatible LLM gateway for a support team. It sends each request to a cheap or a strong model tier, checks every answer, escalates a failed cheap answer to the strong tier, and falls back to another provider when one is down. Every request is traced with its cost, its routing reason and its fallback path.
 
 **Reference build for a fictional customer.** "Tijori Pay" (an Indian UPI payments and small-loans app) and the second customer "Ankur Credit" are made up. The prompts, policy sheet and eval cases were written by hand for this repo. No real company, user count or revenue is implied.

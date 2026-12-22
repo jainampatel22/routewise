@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 // API_URL wins; on Vercel the default is the routewise-api project.
 const apiUrl = (
   process.env.API_URL ||
-  (process.env.VERCEL ? "https://routewise-api.vercel.app" : `http://127.0.0.1:${process.env.API_PORT || "8401"}`)
+  (process.env.VERCEL ? "https://routewise-api-hazel.vercel.app" : `http://127.0.0.1:${process.env.API_PORT || "8401"}`)
 ).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
