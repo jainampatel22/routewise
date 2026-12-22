@@ -33,12 +33,17 @@ demo: setup seed
 eval: $(VPY)
 	$(VPY) evals/run_eval.py --set dev
 	$(VPY) evals/run_eval.py --set blind
+	$(VPY) evals/run_eval.py --set hard-dev
+	$(VPY) evals/run_eval.py --set hard
+	$(VPY) evals/mixed.py
 	@node web/scripts/eval-snapshot.mjs
 
 # Fetch answers missing from evals/cache from real Gemini (needs GEMINI_API_KEY), paced for the free tier.
 eval-live: $(VPY)
 	$(VPY) evals/run_eval.py --set dev --record --max-live-calls 80
 	$(VPY) evals/run_eval.py --set blind --record --max-live-calls 110
+	$(VPY) evals/run_eval.py --set hard-dev --record --max-live-calls 40
+	$(VPY) evals/run_eval.py --set hard --record --max-live-calls 70
 
 eval-bugs: $(VPY)
 	$(VPY) evals/seeded_bugs.py

@@ -67,7 +67,7 @@
     "silent_failures": true
    }
   },
-  "live_calls": 171,
+  "live_calls": 253,
   "models": {
    "cheap": "gemini-3.5-flash-lite (reasoning_effort none)",
    "strong": "gemini-3.5-flash-lite (reasoning_effort high)"
@@ -138,6 +138,187 @@
     "cost": true,
     "silent_failures": true
    }
+  },
+  "hard-dev": {
+   "always-cheap": {
+    "cases": 12,
+    "passed": 5,
+    "pass_rate": 0.417,
+    "cost_usd": 0.004148,
+    "cost_vs_strong": 0.083,
+    "p50_ms": 1436.8,
+    "p95_ms": 10842.7,
+    "strong_share": 0,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 7,
+    "by_route": {
+     "settle": "5/12"
+    }
+   },
+   "always-strong": {
+    "cases": 12,
+    "passed": 11,
+    "pass_rate": 0.917,
+    "cost_usd": 0.050078,
+    "cost_vs_strong": 1,
+    "p50_ms": 7000.1,
+    "p95_ms": 20245.3,
+    "strong_share": 1,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 1,
+    "by_route": {
+     "settle": "11/12"
+    }
+   },
+   "routewise": {
+    "cases": 12,
+    "passed": 11,
+    "pass_rate": 0.917,
+    "cost_usd": 0.04648,
+    "cost_vs_strong": 0.928,
+    "p50_ms": 7000.1,
+    "p95_ms": 20245.3,
+    "strong_share": 0.833,
+    "escalated": 10,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 1,
+    "by_route": {
+     "settle": "11/12"
+    }
+   },
+   "gates": {
+    "quality": true,
+    "cost": false,
+    "silent_failures": true
+   }
+  },
+  "hard": {
+   "always-cheap": {
+    "cases": 26,
+    "passed": 14,
+    "pass_rate": 0.538,
+    "cost_usd": 0.00859,
+    "cost_vs_strong": 0.098,
+    "p50_ms": 3918.2,
+    "p95_ms": 11129.8,
+    "strong_share": 0,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 12,
+    "by_route": {
+     "settle": "14/26"
+    }
+   },
+   "always-strong": {
+    "cases": 26,
+    "passed": 25,
+    "pass_rate": 0.962,
+    "cost_usd": 0.088,
+    "cost_vs_strong": 1,
+    "p50_ms": 6600.2,
+    "p95_ms": 11526.7,
+    "strong_share": 1,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 1,
+    "by_route": {
+     "settle": "25/26"
+    }
+   },
+   "routewise": {
+    "cases": 26,
+    "passed": 25,
+    "pass_rate": 0.962,
+    "cost_usd": 0.08095,
+    "cost_vs_strong": 0.92,
+    "p50_ms": 6913.8,
+    "p95_ms": 11526.7,
+    "strong_share": 0.846,
+    "escalated": 22,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 1,
+    "by_route": {
+     "settle": "25/26"
+    }
+   },
+   "gates": {
+    "quality": true,
+    "cost": false,
+    "silent_failures": true
+   }
+  },
+  "mixed": {
+   "always-cheap": {
+    "cases": 74,
+    "passed": 62,
+    "pass_rate": 0.838,
+    "cost_usd": 0.022935,
+    "cost_vs_strong": 0.126,
+    "strong_share": 0,
+    "failed_silent": 12,
+    "failed_flagged": 0,
+    "escalated": 0,
+    "errors": 0,
+    "p50_ms": 4219.3,
+    "p95_ms": 11638.7,
+    "by_route": {
+     "classify": "12/12",
+     "extract": "10/10",
+     "reply": "18/18",
+     "summarize": "8/8",
+     "settle": "14/26"
+    }
+   },
+   "always-strong": {
+    "cases": 74,
+    "passed": 73,
+    "pass_rate": 0.986,
+    "cost_usd": 0.18192,
+    "cost_vs_strong": 1,
+    "strong_share": 1,
+    "failed_silent": 1,
+    "failed_flagged": 0,
+    "escalated": 0,
+    "errors": 0,
+    "p50_ms": 6290.9,
+    "p95_ms": 13557.6,
+    "by_route": {
+     "classify": "12/12",
+     "extract": "10/10",
+     "reply": "18/18",
+     "summarize": "8/8",
+     "settle": "25/26"
+    }
+   },
+   "routewise": {
+    "cases": 74,
+    "passed": 73,
+    "pass_rate": 0.986,
+    "cost_usd": 0.10642,
+    "cost_vs_strong": 0.585,
+    "strong_share": 0.378,
+    "failed_silent": 1,
+    "failed_flagged": 0,
+    "escalated": 28,
+    "errors": 0,
+    "p50_ms": 5611.5,
+    "p95_ms": 11856,
+    "by_route": {
+     "classify": "12/12",
+     "extract": "10/10",
+     "reply": "18/18",
+     "summarize": "8/8",
+     "settle": "25/26"
+    }
+   }
   }
  },
  "seededBugs": {
@@ -157,9 +338,9 @@
   "served_by_backup_while_down": 35,
   "requests_that_paid_retries": 3,
   "requests_that_skipped_primary_fast": 32,
-  "max_latency_while_down_ms": 1528,
-  "median_latency_while_down_ms": 97,
+  "max_latency_while_down_ms": 1455,
+  "median_latency_while_down_ms": 99,
   "first_request_on_primary_after_restore": 65,
-  "seconds_from_restore_to_primary": 3.41
+  "seconds_from_restore_to_primary": 3.42
  }
 }

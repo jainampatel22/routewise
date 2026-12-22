@@ -1,6 +1,6 @@
 """Fill data/routewise.db with demo traffic so the dashboard has something real to show.
 
-Sends the dev and blind prompts through the gateway in demo mode (mocks replay the recorded Gemini
+Sends the dev, blind and hard prompts through the gateway in demo mode (mocks replay the recorded Gemini
 answers), repeats a few (exact cache hits), runs a small key past its budget (429s), and runs the
 kill-primary drill on the same database (fallbacks). No network, no key.
 """
@@ -31,7 +31,7 @@ async def main() -> None:
                    check=True, stdout=subprocess.DEVNULL)
     print(f"ran the kill-primary drill on {DB}")
     gw = Gateway(load_config(), db_path=DB)
-    cases = load_cases("dev") + load_cases("blind")
+    cases = load_cases("dev") + load_cases("blind") + load_cases("hard-dev") + load_cases("hard")
     served = refused = 0
     for case in cases + cases[:12]:  # the repeats are exact cache hits
         await gw.handle(request_body(case), "rw-demo-console")

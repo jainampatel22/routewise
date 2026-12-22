@@ -8,13 +8,15 @@ import { RunTabs } from "@/components/landing/RunTabs";
 import snapshot from "@/lib/eval-snapshot.json";
 
 type Snap = {
-  evals: { dev?: SetSummary; blind?: SetSummary; live_calls?: number } | null;
+  evals: { dev?: SetSummary; blind?: SetSummary; hard?: SetSummary; mixed?: SetSummary; live_calls?: number } | null;
   seededBugs: Record<string, string[]> | null;
   drill: Record<string, number | null> | null;
 };
 const snap = snapshot as unknown as Snap;
 const blind = snap.evals?.blind;
 const dev = snap.evals?.dev;
+const hard = snap.evals?.hard;
+const mixed = snap.evals?.mixed;
 
 const STACK = ["Python", "FastAPI", "httpx", "pydantic", "SQLite", "Prometheus", "MCP", "Gemini API", "OpenAI API format", "Anthropic API", "Next.js", "TypeScript", "Tailwind", "Playwright", "pytest"];
 
@@ -40,9 +42,6 @@ function BigNum({ value, label }: { value: string; label: string }) {
 }
 
 export default function Landing() {
-  const r = blind?.routewise;
-  const strong = blind?.["always-strong"];
-  const cheap = blind?.["always-cheap"];
   return (
     <div className="overflow-x-hidden">
       <div className="border-b border-line bg-white px-4 py-2 text-center text-[13px] text-body">
@@ -180,19 +179,27 @@ export default function Landing() {
       </Section>
 
       <Section id="evals" eyebrow="Evals" title={<>Measured on prompts I wrote <span className="accent-serif">before</span> the router.</>}>
-        {blind && r && strong && cheap ? (
+        {mixed && hard && blind ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <BigNum value={`${r.passed}/${r.cases}`} label={`routewise on the blind set (always-strong ${strong.passed}, always-cheap ${cheap.passed})`} />
-              <BigNum value={`${Math.round((1 - r.cost_vs_strong) * 100)}%`} label="lower cost than always-strong on the blind set" />
-              <BigNum value={`${Math.round(r.strong_share * 100)}%`} label="of blind answers came from the strong tier" />
+              <BigNum value={`${mixed.routewise.passed}/${mixed.routewise.cases}`} label={`routewise on both held-out sets (always-strong ${mixed["always-strong"].passed}, always-cheap ${mixed["always-cheap"].passed})`} />
+              <BigNum value={`${Math.round((1 - mixed.routewise.cost_vs_strong) * 100)}%`} label="lower cost than always-strong at the same pass rate" />
+              <BigNum value={String(hard["always-cheap"].failed_silent)} label={`wrong settlement amounts always-cheap returned without noticing (of ${hard["always-cheap"].cases})`} />
               <BigNum value={String(snap.evals?.live_calls ?? "-")} label="real Gemini calls for every eval run, recorded and replayed" />
             </div>
             <div className="card mt-6 p-5 text-[14px] leading-relaxed">
-              <span className="font-medium text-ink">What the numbers say.</span> On these prompts the cheap tier was already enough: always-cheap passed {cheap.passed}/{cheap.cases} at {Math.round(cheap.cost_vs_strong * 100)}% of the strong cost, and routewise at {Math.round(r.cost_vs_strong * 100)}%. The difference is the router sending high-stakes replies (fraud, RBI, prompt injection) to the strong tier as a policy. The checks caught no cheap failure on the blind set and one on the dev set (a summary that dropped a UTR). I report this as it is: the next step is harder prompts from real traffic, not a retuned router.
+              <span className="font-medium text-ink">What the numbers say.</span> Two held-out sets, both written and hash-frozen before the router saw them. On the 48 everyday prompts the cheap tier was already enough: always-cheap passed {blind["always-cheap"].passed}/{blind["always-cheap"].cases} and was cheaper than routewise. The 26 hard prompts ask for settlement amounts (working days, bank holidays, caps, conditional refunds) checked against a reference calculator. There always-cheap passed {hard["always-cheap"].passed}/{hard["always-cheap"].cases}, always-strong {hard["always-strong"].passed}/{hard["always-strong"].cases}, and routewise {hard.routewise.passed}/{hard.routewise.cases}, but the hard set alone saves only {Math.round((1 - hard.routewise.cost_vs_strong) * 100)}% because most of it needs the strong tier. Together: strong-tier quality at {Math.round(mixed.routewise.cost_vs_strong * 100)}% of the strong cost.
             </div>
             <div className="card mt-6">
-              <div className="border-b border-line px-5 py-4 text-[14px] font-medium">Blind set, 48 prompts</div>
+              <div className="border-b border-line px-5 py-4 text-[14px] font-medium">Both held-out sets, 74 prompts</div>
+              <EvalTable summary={mixed} />
+            </div>
+            <div className="card mt-6">
+              <div className="border-b border-line px-5 py-4 text-[14px] font-medium">Hard blind set, 26 settlement prompts</div>
+              <EvalTable summary={hard} />
+            </div>
+            <div className="card mt-6">
+              <div className="border-b border-line px-5 py-4 text-[14px] font-medium">Blind set, 48 everyday prompts</div>
               <EvalTable summary={blind} />
             </div>
           </>

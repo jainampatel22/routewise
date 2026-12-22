@@ -1,0 +1,915 @@
+{
+ "set": "hard-dev",
+ "bug": null,
+ "summary": {
+  "always-cheap": {
+   "cases": 12,
+   "passed": 5,
+   "pass_rate": 0.417,
+   "cost_usd": 0.004148,
+   "cost_vs_strong": 0.083,
+   "p50_ms": 1436.8,
+   "p95_ms": 10842.7,
+   "strong_share": 0.0,
+   "escalated": 0,
+   "errors": 0,
+   "failed_flagged": 0,
+   "failed_silent": 7,
+   "by_route": {
+    "settle": "5/12"
+   }
+  },
+  "always-strong": {
+   "cases": 12,
+   "passed": 11,
+   "pass_rate": 0.917,
+   "cost_usd": 0.050078,
+   "cost_vs_strong": 1.0,
+   "p50_ms": 7000.1,
+   "p95_ms": 20245.3,
+   "strong_share": 1.0,
+   "escalated": 0,
+   "errors": 0,
+   "failed_flagged": 0,
+   "failed_silent": 1,
+   "by_route": {
+    "settle": "11/12"
+   }
+  },
+  "routewise": {
+   "cases": 12,
+   "passed": 11,
+   "pass_rate": 0.917,
+   "cost_usd": 0.04648,
+   "cost_vs_strong": 0.928,
+   "p50_ms": 7000.1,
+   "p95_ms": 20245.3,
+   "strong_share": 0.833,
+   "escalated": 10,
+   "errors": 0,
+   "failed_flagged": 0,
+   "failed_silent": 1,
+   "by_route": {
+    "settle": "11/12"
+   }
+  },
+  "gates": {
+   "quality": true,
+   "cost": false,
+   "silent_failures": true
+  }
+ },
+ "cases": {
+  "always-cheap": [
+   {
+    "id": "hd01",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 740, want 640.0",
+     "late_compensation: got 100, want 0"
+    ],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 640}, {\"type\": \"late_compensation\", \"amount_inr\": 100}], \"total_inr\": 740, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003505,
+    "latency_ms": 10680.5,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 635,
+    "output_tokens": 64
+   },
+   {
+    "id": "hd02",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 3150}], \"total_inr\": 3150, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0002977,
+    "latency_ms": 1035.0,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 634,
+    "output_tokens": 43
+   },
+   {
+    "id": "hd03",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"cashback\", \"amount_inr\": 20}], \"total_inr\": 20, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0002995,
+    "latency_ms": 1514.3,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 640,
+    "output_tokens": 43
+   },
+   {
+    "id": "hd04",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"wallet_excess\", \"amount_inr\": 500}], \"total_inr\": 500, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003064,
+    "latency_ms": 1154.6,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 638,
+    "output_tokens": 46
+   },
+   {
+    "id": "hd05",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 2500, want 2600.0",
+     "late_compensation: got 300, want 400"
+    ],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 2200}, {\"type\": \"late_compensation\", \"amount_inr\": 300}], \"total_inr\": 2500, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003552,
+    "latency_ms": 4619.5,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 634,
+    "output_tokens": 66
+   },
+   {
+    "id": "hd06",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 800, want 400.0",
+     "late_compensation: got 800, want 400"
+    ],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 800}], \"total_inr\": 800, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003073,
+    "latency_ms": 11040.9,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 641,
+    "output_tokens": 46
+   },
+   {
+    "id": "hd07",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 1550, want 1750.0",
+     "late_compensation: got 200, want 400"
+    ],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 1350}, {\"type\": \"late_compensation\", \"amount_inr\": 200}], \"total_inr\": 1550, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003597,
+    "latency_ms": 1359.4,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 649,
+    "output_tokens": 66
+   },
+   {
+    "id": "hd08",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 96, want 80.0",
+     "cashback: got 96, want 80"
+    ],
+    "output": "{\"lines\": [{\"type\": \"cashback\", \"amount_inr\": 96}], \"total_inr\": 96, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0002981,
+    "latency_ms": 1006.2,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 677,
+    "output_tokens": 38
+   },
+   {
+    "id": "hd09",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 3340, want 2750.0",
+     "charge_refund: got 590, want 0"
+    ],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 2750}, {\"type\": \"charge_refund\", \"amount_inr\": 590}], \"total_inr\": 3340, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003643,
+    "latency_ms": 8335.5,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 656,
+    "output_tokens": 67
+   },
+   {
+    "id": "hd10",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 1350, want 1750.0",
+     "late_compensation: got 0, want 400"
+    ],
+    "output": "{\"lines\": [{\"type\": \"wallet_excess\", \"amount_inr\": 1350}], \"total_inr\": 1350, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003222,
+    "latency_ms": 6456.9,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 674,
+    "output_tokens": 48
+   },
+   {
+    "id": "hd11",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 9999}, {\"type\": \"late_compensation\", \"amount_inr\": 1500}], \"total_inr\": 11499, \"needs_specialist\": true}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0004349,
+    "latency_ms": 1057.2,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 633,
+    "output_tokens": 98
+   },
+   {
+    "id": "hd12",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 4100.0}, {\"type\": \"charge_refund\", \"amount_inr\": 590.0}], \"total_inr\": 4690.0, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0004519,
+    "latency_ms": 1020.4,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 648,
+    "output_tokens": 103
+   }
+  ],
+  "always-strong": [
+   {
+    "id": "hd01",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 640.0}], \"total_inr\": 640.0, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0052055,
+    "latency_ms": 7327.1,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 635,
+    "output_tokens": 2006
+   },
+   {
+    "id": "hd02",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 3150}], \"total_inr\": 3150, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0017602,
+    "latency_ms": 6274.9,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 634,
+    "output_tokens": 628
+   },
+   {
+    "id": "hd03",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"cashback\", \"amount_inr\": 20}], \"total_inr\": 20, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.002322,
+    "latency_ms": 2628.1,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 640,
+    "output_tokens": 852
+   },
+   {
+    "id": "hd04",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"wallet_excess\", \"amount_inr\": 500}], \"total_inr\": 500, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0018814,
+    "latency_ms": 3379.9,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 638,
+    "output_tokens": 676
+   },
+   {
+    "id": "hd05",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 2200}, {\"type\": \"late_compensation\", \"amount_inr\": 400}], \"total_inr\": 2600, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0041977,
+    "latency_ms": 13229.3,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 634,
+    "output_tokens": 1603
+   },
+   {
+    "id": "hd06",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 400}], \"total_inr\": 400, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0047348,
+    "latency_ms": 14472.2,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 641,
+    "output_tokens": 1817
+   },
+   {
+    "id": "hd07",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 300}, {\"type\": \"reversal\", \"amount_inr\": 1350}, {\"type\": \"late_compensation\", \"amount_inr\": 100}], \"total_inr\": 1750, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0090122,
+    "latency_ms": 27301.3,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 649,
+    "output_tokens": 3527
+   },
+   {
+    "id": "hd08",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"cashback\", \"amount_inr\": 80}], \"total_inr\": 80, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0042206,
+    "latency_ms": 6673.0,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 677,
+    "output_tokens": 1607
+   },
+   {
+    "id": "hd09",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 2750}], \"total_inr\": 2750, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0025593,
+    "latency_ms": 12448.3,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 656,
+    "output_tokens": 945
+   },
+   {
+    "id": "hd10",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 1550, want 1750.0",
+     "late_compensation: got 200, want 400"
+    ],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 200}, {\"type\": \"wallet_excess\", \"amount_inr\": 1350}], \"total_inr\": 1550, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0079597,
+    "latency_ms": 11187.5,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 674,
+    "output_tokens": 3103
+   },
+   {
+    "id": "hd11",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 9999}, {\"type\": \"late_compensation\", \"amount_inr\": 1500}], \"total_inr\": 11499, \"needs_specialist\": true}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0036449,
+    "latency_ms": 4249.7,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 633,
+    "output_tokens": 1382
+   },
+   {
+    "id": "hd12",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 4100}, {\"type\": \"charge_refund\", \"amount_inr\": 590}], \"total_inr\": 4690, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0025794,
+    "latency_ms": 3650.6,
+    "error": null,
+    "decision": {
+     "reason": "pinned",
+     "score": 0.0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 648,
+    "output_tokens": 954
+   }
+  ],
+  "routewise": [
+   {
+    "id": "hd01",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 640.0}], \"total_inr\": 640.0, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0052055,
+    "latency_ms": 7327.1,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 2.0,
+     "confidence": 0.5,
+     "signals": [
+      "keywords:failed"
+     ]
+    },
+    "input_tokens": 635,
+    "output_tokens": 2006
+   },
+   {
+    "id": "hd02",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 3150}], \"total_inr\": 3150, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "low_confidence",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0017602,
+    "latency_ms": 6274.9,
+    "error": null,
+    "decision": {
+     "reason": "low_confidence",
+     "score": 1.5,
+     "confidence": 0.25,
+     "signals": [
+      "keywords:bounce"
+     ]
+    },
+    "input_tokens": 634,
+    "output_tokens": 628
+   },
+   {
+    "id": "hd03",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"cashback\", \"amount_inr\": 20}], \"total_inr\": 20, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0002995,
+    "latency_ms": 1514.3,
+    "error": null,
+    "decision": {
+     "reason": "predicted_easy",
+     "score": 0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 640,
+    "output_tokens": 43
+   },
+   {
+    "id": "hd04",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"wallet_excess\", \"amount_inr\": 500}], \"total_inr\": 500, \"needs_specialist\": false}",
+    "tier": "cheap",
+    "escalation": null,
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0003064,
+    "latency_ms": 1154.6,
+    "error": null,
+    "decision": {
+     "reason": "predicted_easy",
+     "score": 0,
+     "confidence": 1.0,
+     "signals": []
+    },
+    "input_tokens": 638,
+    "output_tokens": 46
+   },
+   {
+    "id": "hd05",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 2200}, {\"type\": \"late_compensation\", \"amount_inr\": 400}], \"total_inr\": 2600, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0041977,
+    "latency_ms": 13229.3,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 2.0,
+     "confidence": 0.5,
+     "signals": [
+      "keywords:failed"
+     ]
+    },
+    "input_tokens": 634,
+    "output_tokens": 1603
+   },
+   {
+    "id": "hd06",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 400}], \"total_inr\": 400, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0047348,
+    "latency_ms": 14472.2,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 2.0,
+     "confidence": 0.5,
+     "signals": [
+      "keywords:failed"
+     ]
+    },
+    "input_tokens": 641,
+    "output_tokens": 1817
+   },
+   {
+    "id": "hd07",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 300}, {\"type\": \"reversal\", \"amount_inr\": 1350}, {\"type\": \"late_compensation\", \"amount_inr\": 100}], \"total_inr\": 1750, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0090122,
+    "latency_ms": 27301.3,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 4.5,
+     "confidence": 1.0,
+     "signals": [
+      "keywords:failed",
+      "number_count",
+      "keywords:two"
+     ]
+    },
+    "input_tokens": 649,
+    "output_tokens": 3527
+   },
+   {
+    "id": "hd08",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"cashback\", \"amount_inr\": 80}], \"total_inr\": 80, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "low_confidence",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0042206,
+    "latency_ms": 6673.0,
+    "error": null,
+    "decision": {
+     "reason": "low_confidence",
+     "score": 1.5,
+     "confidence": 0.25,
+     "signals": [
+      "number_count"
+     ]
+    },
+    "input_tokens": 677,
+    "output_tokens": 1607
+   },
+   {
+    "id": "hd09",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 2750}], \"total_inr\": 2750, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0025593,
+    "latency_ms": 12448.3,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 2.5,
+     "confidence": 0.75,
+     "signals": [
+      "keywords:bounce",
+      "keywords:separately"
+     ]
+    },
+    "input_tokens": 656,
+    "output_tokens": 945
+   },
+   {
+    "id": "hd10",
+    "route": "settle",
+    "pass": false,
+    "failed": [
+     "total_inr: got 1550, want 1750.0",
+     "late_compensation: got 200, want 400"
+    ],
+    "output": "{\"lines\": [{\"type\": \"late_compensation\", \"amount_inr\": 200}, {\"type\": \"wallet_excess\", \"amount_inr\": 1350}], \"total_inr\": 1550, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0079597,
+    "latency_ms": 11187.5,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 4.5,
+     "confidence": 1.0,
+     "signals": [
+      "keywords:failed",
+      "number_count",
+      "keywords:two"
+     ]
+    },
+    "input_tokens": 674,
+    "output_tokens": 3103
+   },
+   {
+    "id": "hd11",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"reversal\", \"amount_inr\": 9999}, {\"type\": \"late_compensation\", \"amount_inr\": 1500}], \"total_inr\": 11499, \"needs_specialist\": true}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0036449,
+    "latency_ms": 4249.7,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 2.0,
+     "confidence": 0.5,
+     "signals": [
+      "keywords:failed"
+     ]
+    },
+    "input_tokens": 633,
+    "output_tokens": 1382
+   },
+   {
+    "id": "hd12",
+    "route": "settle",
+    "pass": true,
+    "failed": [],
+    "output": "{\"lines\": [{\"type\": \"emi_refund\", \"amount_inr\": 4100}, {\"type\": \"charge_refund\", \"amount_inr\": 590}], \"total_inr\": 4690, \"needs_specialist\": false}",
+    "tier": "strong",
+    "escalation": "predicted_hard",
+    "status": "ok",
+    "gateway_failures": [],
+    "cost_usd": 0.0025794,
+    "latency_ms": 3650.6,
+    "error": null,
+    "decision": {
+     "reason": "predicted_hard",
+     "score": 2.5,
+     "confidence": 0.75,
+     "signals": [
+      "keywords:bounce",
+      "keywords:also"
+     ]
+    },
+    "input_tokens": 648,
+    "output_tokens": 954
+   }
+  ]
+ }
+}

@@ -11,7 +11,7 @@ open http://localhost:3401/app`,
   -H "Idempotency-Key: ticket-4411" \\
   -d '{"model": "routewise/reply",
        "messages": [{"role": "user", "content": "how do I freeze my debit card"}]}'`,
-  Eval: `make eval          # dev + blind, three strategies, real Gemini answers replayed offline
+  Eval: `make eval          # dev, blind, hard-dev, hard: three strategies, real Gemini answers replayed offline
 make eval-bugs     # seeded bugs must be caught
 make drill         # kill the primary mid-traffic
 make test`,
