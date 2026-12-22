@@ -42,6 +42,17 @@ Metrics are at `/metrics` (Prometheus text format).
 
 The gateway stores masked previews (long numbers cut to the last 4 digits) and full model answers in SQLite, on the customer's own disk. Nothing leaves except the calls to the model providers configured in the YAML. For a customer that needs India-only processing, configure only providers and regions that meet that, and remove the others from the chains.
 
+## Changing a prompt or a model
+
+The eval replays recorded answers from `evals/cache/`, keyed by the exact request. A changed client prompt, model or `reasoning_effort` has no recording yet.
+
+1. Load the provider key into the shell only (`set -a; . ./.env; set +a`). Never commit it; `.env*` is gitignored except `.env.example`.
+2. `make eval-live`. It calls the model only for missing answers, about 7 s apart, and stops at `--max-live-calls`. Every call is appended to `evals/results/live_calls.json`.
+3. `make eval` and `make eval-bugs`. Compare with the previous `evals/results/summary.json` in git. Ship only if the gates still pass.
+4. Commit the new cache files with the change, so CI and other machines replay the same answers.
+
+Never re-record or tune against `evals/blind/`. If the blind numbers move, report them; do not change the router to fix them.
+
 ## Failure drill
 
 `make drill` kills the primary provider mid-traffic and writes `docs/drill/timeline-*.json`. See `docs/POSTMORTEM-drill.md`.
