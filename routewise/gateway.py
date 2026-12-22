@@ -11,10 +11,12 @@ from pathlib import Path
 from typing import AsyncIterator
 
 from .checks import check_output
+from .metrics import Metrics
 from .config import ROOT, Config, KeyConfig
 from .providers import ChatRequest, ProviderError, build_providers
 from .reliability import AllProvidersFailed, Caller, ChainResult
 from .router import Decision, decide, user_text
+from .stats import mask
 from .store import Store
 
 
@@ -99,6 +101,7 @@ class Gateway:
         self.caller = Caller(cfg, self.providers, **kwargs)
         self.store = Store(db_path or os.environ.get("ROUTEWISE_DB") or ROOT / "data" / "routewise.db", cfg.timezone)
         self.keys = {k.sha256: k for k in cfg.keys}
+        self.metrics = Metrics()
         # "What if every call went to the strong tier": the price used for cost saved.
         self.baseline_model = cfg.models[cfg.tiers["strong"].live[0]]
 
@@ -131,8 +134,47 @@ class Gateway:
         except AllProvidersFailed as exc:
             raise GatewayError(503, "all_providers_failed", str(exc))
 
+    def _trace(self, key_id: str | None, route: str, req: ChatRequest | None, body: dict | None = None,
+               error: GatewayError | None = None) -> None:
+        """One row per request in SQLite (previews masked), plus the Prometheus counters."""
+        preview = mask(user_text(req.messages)) if req else ""
+        if error is not None:
+            self.metrics.errors.labels(error.code).inc()
+            self.store.execute(
+                "INSERT INTO traces (id, ts, key_id, route, status, error_code, preview, failures, attempts, "
+                "cache_hit, fallback, cost_usd, baseline_usd) VALUES (?, ?, ?, ?, 'error', ?, ?, ?, '[]', 0, 0, 0, 0)",
+                ("tr-" + uuid.uuid4().hex[:16], time.time(), key_id, route, error.code, preview,
+                 json.dumps([str(error)])))
+            return
+        rw, usage = body["routewise"], body["usage"]
+        self.metrics.observe(rw, usage["prompt_tokens"], usage["completion_tokens"])
+        cached = bool(rw.get("cache_hit"))
+        self.store.execute(
+            "INSERT INTO traces VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            ("tr-" + uuid.uuid4().hex[:16], time.time(), key_id, route, rw.get("tier"), rw.get("model"),
+             rw["decision"]["reason"], rw["decision"]["score"], None if cached else rw.get("escalation"),
+             rw.get("status"), json.dumps(rw.get("failures", [])),
+             0 if cached else usage["prompt_tokens"], 0 if cached else usage["completion_tokens"],
+             rw.get("cost_usd", 0.0), 0.0 if cached else rw.get("baseline_usd", 0.0), rw.get("latency_ms"),
+             int(cached), int(bool(rw.get("fallback")) and not cached), json.dumps(rw.get("attempts", [])),
+             None, preview, mask(body["choices"][0]["message"]["content"], 400)))
+
     async def handle(self, body: dict, api_key: str, route_header: str | None = None,
                      tier_header: str | None = None, idempotency_key: str | None = None) -> Result:
+        try:
+            return await self._handle(body, api_key, route_header, tier_header, idempotency_key)
+        except GatewayError as err:
+            key = self.keys.get(hashlib.sha256(api_key.encode()).hexdigest())
+            route = str(body.get("model") or "").removeprefix("routewise/") or route_header or "default"
+            try:
+                req = parse_request(body)
+            except GatewayError:
+                req = None
+            self._trace(key.id if key else None, route, req, error=err)
+            raise
+
+    async def _handle(self, body: dict, api_key: str, route_header: str | None,
+                      tier_header: str | None, idempotency_key: str | None) -> Result:
         key = self.auth(api_key)
         req = parse_request(body)
         route_name = resolve_route(self.cfg, body, route_header)
@@ -167,6 +209,7 @@ class Gateway:
             if hit:
                 hit["routewise"] = {**hit.get("routewise", {}), "cache_hit": True, "cost_usd": 0.0,
                                     "latency_ms": round((time.perf_counter() - started) * 1000, 1)}
+                self._trace(key.id, route_name, req, hit)
                 return Result(hit, {"x-routewise-cache": "hit", "x-routewise-route": route_name})
 
         pinned = tier_header in ("cheap", "strong")
@@ -220,6 +263,7 @@ class Gateway:
                    "x-routewise-status": extra["status"], "x-routewise-cache": "miss"}
         if check.ok and cacheable:
             self.store.cache_put(cache_key, body)
+        self._trace(key.id, route_name, req, body)
         return Result(body, headers)
 
     async def stream(self, body: dict, api_key: str, route_header: str | None = None,
@@ -234,15 +278,19 @@ class Gateway:
         req = parse_request(body)
         self._budget(key)
         tier = tier_header if tier_header in ("cheap", "strong") else "cheap"
-        return StreamResult(self._passthrough(key, req, tier), {"x-routewise-route": route_name})
+        return StreamResult(self._passthrough(key, req, tier, route_name), {"x-routewise-route": route_name})
 
-    async def _passthrough(self, key: KeyConfig, req: ChatRequest, tier: str) -> AsyncIterator[str]:
+    async def _passthrough(self, key: KeyConfig, req: ChatRequest, tier: str,
+                           route_name: str) -> AsyncIterator[str]:
         """Stream straight from the provider. Falls back to the next model only before the first token."""
         cid = "chatcmpl-" + uuid.uuid4().hex[:24]
+        started = time.perf_counter()
+        path = []
         for model_id in self.cfg.chain(tier):
             m = self.cfg.models[model_id]
             breaker = self.caller.breakers[m.provider]
             if not self.cfg.has_key(model_id) or not breaker.allow():
+                path.append({"model": model_id, "outcome": "skipped"})
                 continue
             chunks = self.providers[m.provider].stream(req, m.model)
             try:
@@ -250,7 +298,9 @@ class Gateway:
             except ProviderError as err:
                 if err.retryable:
                     breaker.failure()
+                path.append({"model": model_id, "outcome": f"failed: {err.kind}"})
                 continue
+            path.append({"model": model_id, "outcome": "ok"})
             breaker.success()
             yield sse_chunk(cid, m.model, {"role": "assistant"})
             usage = None
@@ -263,6 +313,15 @@ class Gateway:
                     yield sse_chunk(cid, m.model, {"content": chunk.text})
             yield sse_chunk(cid, m.model, {}, finish="stop", usage=usage)
             yield "data: [DONE]\n\n"
+            usage = usage or {"prompt_tokens": 0, "completion_tokens": 0}
+            cost, baseline = self._cost(model_id, usage["prompt_tokens"], usage["completion_tokens"])
+            extra = {"route": route_name, "tier": tier, "model": model_id, "status": "ok", "failures": [],
+                     "decision": {"reason": "passthrough", "score": 0.0}, "escalation": None,
+                     "attempts": [{"tier": tier, "model": model_id, "ok": True, "failures": [], "path": path}],
+                     "fallback": len(path) > 1, "cache_hit": False, "cost_usd": cost, "baseline_usd": baseline,
+                     "latency_ms": round((time.perf_counter() - started) * 1000, 1)}
+            self._trace(key.id, route_name, req, {"routewise": extra, "usage": usage,
+                                                  "choices": [{"message": {"content": "(streamed)"}}]})
             return
         err = {"error": {"code": "all_providers_failed", "message": f"every {tier} model failed"}}
         yield f"data: {json.dumps(err)}\n\n"

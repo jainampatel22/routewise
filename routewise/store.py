@@ -9,6 +9,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .stats import TRACE_SCHEMA
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS spend (key_id TEXT, day TEXT, usd REAL, requests INTEGER,
                                   PRIMARY KEY (key_id, day));
@@ -28,7 +30,7 @@ class Store:
         self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.executescript(SCHEMA)
+        self.db.executescript(SCHEMA + TRACE_SCHEMA)
 
     def execute(self, sql: str, args: tuple = ()) -> sqlite3.Cursor:
         with self.lock:

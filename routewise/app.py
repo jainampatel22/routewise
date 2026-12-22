@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import json
 import time
-import uuid
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
-from .config import load_config
+from . import stats
+from .config import ROOT, load_config
 from .gateway import Gateway, GatewayError
 
 app = FastAPI(title="routewise", version="1.0")
@@ -63,5 +63,40 @@ async def health():
     return gateway.health()
 
 
-def new_id() -> str:
-    return "chatcmpl-" + uuid.uuid4().hex[:24]
+@app.get("/metrics")
+async def metrics():
+    return Response(gateway.metrics.render(gateway.caller.breaker_states()),
+                    media_type="text/plain; version=0.0.4")
+
+
+@app.get("/api/stats")
+async def api_stats(since: float = 0.0):
+    with gateway.store.lock:
+        data = stats.summary(gateway.store.db, since)
+    data["breakers"] = gateway.caller.breaker_states()
+    data["mode"] = gateway.cfg.resolved_mode()
+    data["customer"] = gateway.cfg.customer
+    return data
+
+
+@app.get("/api/traces")
+async def api_traces(limit: int = 50, route: str | None = None, only: str | None = None):
+    with gateway.store.lock:
+        return {"traces": stats.list_traces(gateway.store.db, limit, route, only)}
+
+
+@app.get("/api/traces/{trace_id}")
+async def api_trace(trace_id: str):
+    with gateway.store.lock:
+        row = stats.get_trace(gateway.store.db, trace_id)
+    if not row:
+        raise HTTPException(404, "no such trace")
+    return row
+
+
+@app.get("/api/evals")
+async def api_evals():
+    path = ROOT / "evals" / "results" / "summary.json"
+    if not path.exists():
+        return {"available": False}
+    return {"available": True, **json.loads(path.read_text())}
