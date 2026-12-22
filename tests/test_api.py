@@ -55,3 +55,38 @@ def test_bad_messages_is_400():
 def test_models_lists_routes():
     ids = [m["id"] for m in client.get("/v1/models").json()["data"]]
     assert "routewise/reply" in ids and "routewise/default" in ids
+
+
+def test_hard_request_routes_strong_with_reason():
+    r = client.post("/v1/chat/completions", headers=AUTH,
+                    json=body(text="someone did an unauthorised fraud debit, RBI complaint coming"))
+    rw = r.json()["routewise"]
+    assert rw["tier"] == "strong" and rw["decision"]["reason"] == "predicted_hard"
+    assert rw["escalation"] == "predicted_hard"
+
+
+def test_pinned_tier_header_skips_routing():
+    r = client.post("/v1/chat/completions", headers={**AUTH, "x-routewise-tier": "cheap"},
+                    json=body(text="fraud fraud fraud"))
+    rw = r.json()["routewise"]
+    assert rw["tier"] == "cheap" and rw["decision"]["reason"] == "pinned" and rw["escalation"] is None
+
+
+def test_schema_failure_escalates_to_strong(monkeypatch):
+    from routewise.providers import mock
+
+    calls = []
+    real = mock.rule_answer
+
+    def flaky(messages):
+        calls.append(1)
+        return "I think it is about KYC." if len(calls) == 1 else real(messages)
+
+    monkeypatch.setattr(mock, "rule_answer", flaky)
+    r = client.post("/v1/chat/completions", headers=AUTH, json={
+        "model": "routewise/classify",
+        "messages": [{"role": "system", "content": "You triage support messages."},
+                     {"role": "user", "content": "kyc help please, a question about routing nr 77"}]})
+    rw = r.json()["routewise"]
+    assert rw["escalation"] == "schema_failure" and rw["tier"] == "strong" and rw["status"] == "ok"
+    assert [a["tier"] for a in rw["attempts"]] == ["cheap", "strong"]

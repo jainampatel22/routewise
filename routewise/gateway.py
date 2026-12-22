@@ -7,8 +7,10 @@ import uuid
 from dataclasses import dataclass, field
 from typing import AsyncIterator
 
+from .checks import CheckResult, check_output
 from .config import Config
 from .providers import ChatRequest, Completion, ProviderError, build_providers
+from .router import Decision, decide, user_text
 
 
 class GatewayError(Exception):
@@ -100,18 +102,49 @@ class Gateway:
             req = ChatRequest(req.messages, m.max_tokens_floor, req.temperature, req.response_format)
         return await self.providers[m.provider].complete(req, m.model)
 
-    async def handle(self, body: dict, api_key: str, route_header: str | None = None,
-                     tier_header: str | None = None, idempotency_key: str | None = None) -> Result:
-        req = parse_request(body)
-        route = resolve_route(self.cfg, body, route_header)
-        tier = tier_header if tier_header in ("cheap", "strong") else "cheap"
+    async def _attempt(self, tier: str, route_name: str, req: ChatRequest) -> tuple[str, Completion, CheckResult]:
         model_id = self._first_model(tier)
         try:
             done = await self._call(model_id, req)
         except ProviderError as exc:
             raise GatewayError(502, "provider_error", str(exc))
-        return Result(openai_body(done.text, done.model, done.input_tokens, done.output_tokens,
-                                  extra={"route": route, "tier": tier, "model": model_id}))
+        route = self.cfg.routes[route_name]
+        return model_id, done, check_output(self.cfg, route, user_text(req.messages), done.text)
+
+    async def handle(self, body: dict, api_key: str, route_header: str | None = None,
+                     tier_header: str | None = None, idempotency_key: str | None = None) -> Result:
+        req = parse_request(body)
+        route_name = resolve_route(self.cfg, body, route_header)
+        route = self.cfg.routes[route_name]
+        if tier_header in ("cheap", "strong"):  # pinned tier: used by the eval baselines, no escalation
+            decision = Decision(tier_header, 0.0, 1.0, "pinned")
+        else:
+            decision = decide(route, req.messages)
+
+        attempts = []
+        model_id, done, check = await self._attempt(decision.tier, route_name, req)
+        attempts.append({"tier": decision.tier, "model": model_id, "ok": check.ok, "failures": check.failures})
+        escalation = decision.reason if decision.tier == "strong" and decision.reason != "pinned" else None
+        if not check.ok and decision.tier == "cheap" and decision.reason != "pinned" \
+                and check.kind in route.escalate_on:
+            escalation = check.kind
+            model_id, done, check = await self._attempt("strong", route_name, req)
+            attempts.append({"tier": "strong", "model": model_id, "ok": check.ok, "failures": check.failures})
+
+        extra = {
+            "route": route_name,
+            "tier": attempts[-1]["tier"],
+            "model": model_id,
+            "status": "ok" if check.ok else "needs_review",
+            "decision": {"reason": decision.reason, "score": decision.score,
+                         "confidence": decision.confidence, "signals": decision.signals},
+            "escalation": escalation,
+            "attempts": attempts,
+        }
+        headers = {"x-routewise-route": route_name, "x-routewise-model": model_id,
+                   "x-routewise-status": extra["status"]}
+        return Result(openai_body(check.text, done.model, done.input_tokens, done.output_tokens, extra=extra),
+                      headers)
 
     async def stream(self, body: dict, api_key: str, **kwargs) -> StreamResult:
         result = await self.handle(body, api_key, **kwargs)
