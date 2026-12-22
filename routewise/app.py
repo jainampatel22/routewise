@@ -1,6 +1,7 @@
 """HTTP layer: an OpenAI-compatible /v1/chat/completions plus read-only stats for the dashboard."""
 from __future__ import annotations
 
+import copy
 import json
 import time
 
@@ -10,9 +11,37 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from . import stats
 from .config import ROOT, load_config
 from .gateway import Gateway, GatewayError
+from .public import PublicGuard, prepare_db
 
+prepare_db()
 app = FastAPI(title="routewise", version="1.0")
 gateway = Gateway(load_config())
+guard = PublicGuard()
+_demo: Gateway | None = None
+
+
+def demo_gateway() -> Gateway:
+    """The same config in demo mode (recorded answers), on the same database. Used as the fallback."""
+    global _demo
+    if _demo is None:
+        cfg = copy.deepcopy(gateway.cfg)
+        cfg.mode = "demo"
+        _demo = Gateway(cfg, db_path=gateway.store.path)
+    return _demo
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for")
+    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+
+
+def _mark(result, mode: str, reason: str | None = None):
+    rw = result.body.setdefault("routewise", {})
+    rw["mode"] = mode
+    if reason:
+        rw["fallback_reason"] = reason
+    result.headers["x-routewise-mode"] = mode
+    return result
 
 
 def _openai_error(status: int, code: str, message: str, headers: dict | None = None) -> JSONResponse:
@@ -41,12 +70,35 @@ async def chat_completions(request: Request, authorization: str | None = Header(
     except json.JSONDecodeError:
         raise GatewayError(400, "invalid_request", "body must be JSON")
     key = _api_key(authorization)
+    gw, reason = gateway, None
+    live = gateway.cfg.resolved_mode() == "live"
+    if guard.enabled and live:
+        gateway.auth(key)  # a bad key is a 401, not a demo answer
+        reason = guard.admit(_client_ip(request))
+        if reason:
+            gw = demo_gateway()
+        else:
+            body = guard.cap(body)
+    kwargs = {"route_header": x_routewise_route, "tier_header": x_routewise_tier, "idempotency_key": idempotency_key}
     if body.get("stream"):
-        stream = await gateway.stream(body, key, route_header=x_routewise_route, tier_header=x_routewise_tier,
-                                      idempotency_key=idempotency_key)
-        return StreamingResponse(stream.events, media_type="text/event-stream", headers=stream.headers)
-    result = await gateway.handle(body, key, route_header=x_routewise_route, tier_header=x_routewise_tier,
-                                  idempotency_key=idempotency_key)
+        stream = await gw.stream(body, key, **kwargs)
+        mode = "demo fallback" if reason else ("live" if gw.cfg.resolved_mode() == "live" else "demo")
+        return StreamingResponse(stream.events, media_type="text/event-stream",
+                                 headers={**stream.headers, "x-routewise-mode": mode})
+    if reason:
+        return _respond(_mark(await gw.handle(body, key, **kwargs), "demo fallback", reason))
+    try:
+        result = await gw.handle(body, key, **kwargs)
+    except GatewayError as err:
+        if not (guard.enabled and live and err.status >= 500):
+            raise
+        return _respond(_mark(await demo_gateway().handle(body, key, **kwargs), "demo fallback",
+                              f"live call failed: {err.code}"))
+    mode = f"live: {result.body.get('model')}" if live else "demo"
+    return _respond(_mark(result, mode))
+
+
+def _respond(result) -> JSONResponse:
     return JSONResponse(result.body, headers=result.headers)
 
 
@@ -60,7 +112,7 @@ async def list_models():
 
 @app.get("/api/health")
 async def health():
-    return gateway.health()
+    return {**gateway.health(), "public_demo": guard.describe()}
 
 
 @app.get("/metrics")
@@ -76,6 +128,7 @@ async def api_stats(since: float = 0.0):
     data["breakers"] = gateway.caller.breaker_states()
     data["mode"] = gateway.cfg.resolved_mode()
     data["customer"] = gateway.cfg.customer
+    data["public_demo"] = guard.enabled
     return data
 
 

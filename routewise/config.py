@@ -28,6 +28,13 @@ class ModelConfig(BaseModel):
     replays: str | None = None  # mock only: real model whose recorded answers it replays
     max_tokens_floor: int | None = None  # thinking models need room or the answer comes back empty
     reasoning_effort: str | None = None  # "none", "low", "medium", "high"; sent to providers that support it
+    model_env: str | None = None  # env var that overrides `model` when set (e.g. OPENROUTER_MODEL)
+
+    @model_validator(mode="after")
+    def _model_from_env(self):
+        if self.model_env and os.environ.get(self.model_env):
+            self.model = os.environ[self.model_env]
+        return self
 
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return input_tokens * self.input_per_m / 1e6 + output_tokens * self.output_per_m / 1e6

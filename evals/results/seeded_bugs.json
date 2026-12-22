@@ -2,7 +2,9 @@
  "no-checks": [
   "checks:0/12 flagged"
  ],
- "router-always-cheap": [],
+ "router-always-cheap": [
+  "hard:quality"
+ ],
  "router-always-strong": [
   "dev:cost",
   "blind:cost"

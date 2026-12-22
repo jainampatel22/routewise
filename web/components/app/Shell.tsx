@@ -40,6 +40,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
           <span className={`h-1.5 w-1.5 rounded-full ${data?.mode === "live" ? "bg-teal" : "bg-slate-400"}`} />
           {data ? (data.mode === "live" ? "Live mode" : "Demo mode: recorded Gemini answers") : "Connecting"}
         </span>
+        {data?.public_demo ? <p className="text-[12px] leading-snug text-muted">Public demo: data resets when the server restarts.</p> : null}
         <Link href="/" className="flex items-center gap-2 text-muted hover:text-ink"><ArrowLeft size={14} /> Back to site</Link>
       </div>
     </div>

@@ -18,6 +18,12 @@ providers:
     kind: anthropic
     api_key_env: ANTHROPIC_API_KEY
     timeout_s: 30
+  # Optional: one OpenRouter key covers both tiers. Short timeout; the public demo also caps calls.
+  openrouter:
+    kind: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    timeout_s: 20
   mock-primary:
     kind: mock
     latency_ms: 40
@@ -40,6 +46,9 @@ models:
     {provider: gemini, model: gemini-3.5-flash, reasoning_effort: low, max_tokens_floor: 2048, input_per_m: 1.50, output_per_m: 9.00}
   gpt-mini: {provider: openai, model: gpt-4o-mini, input_per_m: 0.15, output_per_m: 0.60}
   claude-haiku: {provider: anthropic, model: claude-haiku-4-5, input_per_m: 1.00, output_per_m: 5.00}
+  # OpenRouter ids can be changed with OPENROUTER_MODEL / OPENROUTER_STRONG_MODEL; update the prices if you do.
+  or-cheap: {provider: openrouter, model: openai/gpt-4o-mini, model_env: OPENROUTER_MODEL, input_per_m: 0.15, output_per_m: 0.60}
+  or-strong: {provider: openrouter, model: openai/gpt-4.1-mini, model_env: OPENROUTER_STRONG_MODEL, input_per_m: 0.40, output_per_m: 1.60}
   # Demo mode: mocks replay the recorded Gemini answers when they have one, and are priced like them.
   mock-cheap:
     {provider: mock-primary, model: mock-cheap, replays: gemini-3.5-flash-lite, reasoning_effort: none, max_tokens_floor: 512, input_per_m: 0.30, output_per_m: 2.50}
@@ -52,8 +61,8 @@ models:
 
 # Each tier is a fallback chain, tried in order. Models whose provider has no key are skipped.
 tiers:
-  cheap: {live: [flash-lite, gpt-mini], demo: [mock-cheap, mock-cheap-backup]}
-  strong: {live: [flash-lite-think, flash, claude-haiku], demo: [mock-strong, mock-strong-backup]}
+  cheap: {live: [flash-lite, gpt-mini, or-cheap], demo: [mock-cheap, mock-cheap-backup]}
+  strong: {live: [flash-lite-think, flash, claude-haiku, or-strong], demo: [mock-strong, mock-strong-backup]}
 
 reliability:
   retries: 2 # per model, on timeouts, 429 and 5xx only

@@ -9,7 +9,7 @@ export type Stats = {
   p50_ms: number; p95_ms: number;
   escalation_rate: number; fallback_rate: number; cache_hit_rate: number; strong_share: number;
   needs_review: number; by_route: Record<string, RouteStats>; error_codes: Record<string, number>;
-  breakers: Record<string, string>; mode: string; customer: string;
+  breakers: Record<string, string>; mode: string; customer: string; public_demo?: boolean;
 };
 
 export type Trace = {

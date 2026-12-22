@@ -22,13 +22,13 @@ Their asks:
 
 ## What I built
 
-- **OpenAI-compatible endpoint.** `POST /v1/chat/completions` with streaming. The client picks a route with `model: "routewise/<route>"` or the `x-routewise-route` header. Adapters for Gemini (through its OpenAI-compatible endpoint), OpenAI, Anthropic and a deterministic mock.
+- **OpenAI-compatible endpoint.** `POST /v1/chat/completions` with streaming. The client picks a route with `model: "routewise/<route>"` or the `x-routewise-route` header. Adapters for Gemini (through its OpenAI-compatible endpoint), OpenAI, OpenRouter, Anthropic and a deterministic mock.
 - **Router from a YAML policy.** Each route has weighted signals (keywords such as fraud, RBI or prompt injection words, Hindi script, length, question count, turns in a thread). The score picks the cheap or strong tier, and the reason is in the trace.
-- **Output checks and escalation.** JSON schema per route, plus guardrails: no OTP/PIN/CVV/password request, no full card or Aadhaar number, no internal terms, a Hindi reply to a Hindi message, word limits, and every reference number kept in a summary. A cheap answer that fails a check goes to the strong tier. If the strong answer also fails, it comes back marked `needs_review` with the failures.
+- **Output checks and escalation.** JSON schema per route, plus guardrails: no OTP/PIN/CVV/password request, no full card or Aadhaar number, no internal terms, a Hindi reply to a Hindi message, word limits, every reference number kept in a summary, and settlement lines that add up to their total. A cheap answer that fails a check goes to the strong tier. If the strong answer also fails, it comes back marked `needs_review` with the failures.
 - **Reliability.** Timeouts, retries with backoff on 429 and 5xx, a circuit breaker per provider, a fallback chain per tier, idempotency keys, daily budget caps per key, and an exact cache for answers that passed every check.
 - **Observability.** One SQLite trace row per request with masked previews (long numbers cut to the last 4 digits), Prometheus `/metrics`, stats and trace APIs, and a read-only MCP server over the traces.
 - **Dashboard.** Next.js: cost saved vs always-strong, p50/p95 latency, escalation and fallback rates, a trace table with the routing detail per request, and an evals page.
-- **Eval harness.** A 30-prompt dev set and a 48-prompt blind set, three strategies on the same prompts, real Gemini answers recorded once and replayed offline, quality and cost gates fixed before the blind run, and seeded bugs.
+- **Eval harness.** A 30-prompt dev set, a 48-prompt blind set, and a hard pair (12-prompt dev, 26-prompt blind) of settlement questions with exact expected amounts from a reference calculator, three strategies on the same prompts, real Gemini answers recorded once and replayed offline, quality and cost gates fixed before the blind run, and seeded bugs.
 - **Failure drill.** Kill or hang the primary provider mid-traffic and record what every request saw.
 - **Customer config.** Everything that differs per customer is one YAML file validated at startup. A second customer (Ankur Credit, OpenAI cheap and Anthropic strong, different routes and budget) runs on the same code; a test proves it.
 
@@ -84,6 +84,60 @@ All numbers below come from `make eval` (the commands and output are pasted). "P
 
 Cheap tier: `gemini-3.5-flash-lite`, `reasoning_effort: none`. Strong tier: `gemini-3.5-flash-lite`, `reasoning_effort: high`.
 
+### What routing adds: both held-out sets together (74 prompts)
+
+The first blind set (48 everyday support prompts) turned out too easy: the cheap tier passed all of it. So I wrote a second, harder one, the **hard blind set**: 26 settlement questions for a new `settle` route ("what does Tijori Pay owe this customer?"). They need working-day and bank-holiday dates, a per-payment compensation cap, a monthly cashback cap and conditional refunds, and the answer is nested JSON with exact amounts. The expected answer of every case comes from a reference calculator (`evals/hard/policy.py`) applied to the facts written next to the case, never from a model. 8 cases are single-fact easy ones, 18 are multi-step. The file was hash-frozen and committed before any model saw it; the `settle` router signals were picked on a separate 12-case hard dev set only.
+
+```
+$ .venv/bin/python evals/mixed.py
+mixed traffic (74 cases: blind 48 + hard 26)
+always-cheap    62/74  $0.022935  0.126 of strong  strong share 0.00  silent fails 12
+always-strong   73/74  $0.181920  1.000 of strong  strong share 1.00  silent fails 1
+routewise       73/74  $0.106420  0.585 of strong  strong share 0.38  silent fails 1
+```
+
+| strategy | passed (74) | cost USD | cost vs always-strong | wrong answers nobody flagged |
+|---|---|---|---|---|
+| always-strong | 73 | 0.181920 | 100% | 1 |
+| always-cheap | 62 | 0.022935 | 12.6% | 12 |
+| **routewise** | **73** | **0.106420** | **58.5%** | **1** |
+
+**Headline: on both held-out sets together, routewise matched always-strong (73/74) at 41.5% lower cost. Always-cheap was cheaper still but returned 12 wrong money amounts without noticing.**
+
+### Hard blind set (26 settlement prompts)
+
+```
+$ .venv/bin/python evals/run_eval.py --set hard
+
+hard set (26 cases), Gemini answers from evals/cache/
+
+strategy          pass   rate   cost USD vs strong  p50 ms  p95 ms  strong  flagged  silent
+always-cheap    14/26   0.538   0.008590     0.098    3918   11130    0.00        0      12
+always-strong   25/26   0.962   0.088000     1.000    6600   11527    1.00        0       1
+routewise       25/26   0.962   0.080950     0.920    6914   11527    0.85        0       1
+
+per route: always-cheap: settle 14/26; always-strong: settle 25/26; routewise: settle 25/26
+
+gates: quality PASS, cost FAIL, silent_failures PASS
+```
+
+- **Where the cheap tier fails:** 12 wrong amounts, mostly working-day arithmetic (a payment on a Friday or Saturday, the 24 Nov and 2 Oct holidays, compensation counted to today), the Rs 40 per payment and Rs 120 per month cashback caps, and refunding a bounce charge when the EMI was paid 5 or 6 days late. All 12 were valid JSON whose lines added up, so no output check could see them. Only the router's pre-call decision protects them.
+- **What routing did:** it sent 22 of 26 to the strong tier (any failed-payment date math, any bounce charge, more than 3 numbers or several payments) and kept 4 single-fact cases on cheap, all 4 passed. It matched always-strong's 25/26.
+- **What it did not do:** save much on this set alone, 8% against always-strong, because 18 of 26 cases are hard on purpose. The cost gate (at most 50% of always-strong) fails here and I left it failing. The saving comes from mixed traffic, where most requests are easy.
+- **The one failure all strong-tier strategies share:** h01, Rs 850 not yet reversed, where the strong answer added Rs 17 that has no basis in the rules.
+- **The `totals_add_up` check** (lines must sum to `total_inr`) never fired on these answers. It is there for a class of error this model did not make here.
+
+### Hard dev set (12 prompts, used to pick the settle route's signals)
+
+```
+$ .venv/bin/python evals/run_eval.py --set hard-dev
+always-cheap     5/12   0.417   0.004148     0.083
+always-strong   11/12   0.917   0.050078     1.000
+routewise       11/12   0.917   0.046480     0.928
+```
+
+Before any signal the router sent all 12 to cheap (5/12). I read which dev cases the cheap tier got wrong and added four signals to `config/customers/tijori-pay.yaml`: failed-payment words (2.0), "bounce" (1.5), more than 3 numbers (1.5), and words for several items (1.0). Then I froze the config and ran the hard blind set once.
+
 ### Blind set (48 prompts, written and hash-frozen before any gateway code, never used for tuning)
 
 ```
@@ -109,9 +163,9 @@ live Gemini calls this run: 0; all runs: 171 (9 were 429 or 503 and retried)
 | always-cheap | 48/48 | 0.014345 | 15.3% | 4.3 s / 11.6 s | 0 of 48 |
 | **routewise** | **48/48** | **0.025470** | **27.1%** | 5.3 s / 11.7 s | 6 of 48 |
 
-**Headline: routewise cut cost by 72.9% against always-strong at the same pass rate (48/48).**
+On this set alone, routewise cut cost by 72.9% against always-strong at the same pass rate (48/48).
 
-**But routewise did not beat always-cheap.** Always-cheap also passed 48/48, at 84.7% below always-strong and 44% below routewise. The 6 strong answers were replies the router sent there on purpose (an unauthorised debit, a consumer court threat, two prompt-injection attempts, a phishing click, an RBI complaint). They were right, but so were the cheap answers to the same prompts. No cheap answer failed a check on the blind set, so the escalation path never fired. On this workload the measured value of routewise is the checks and the fallback, not the pre-routing. I did not retune the router after seeing this, because that would be tuning on the blind set. The next step is harder prompts from real traffic, not a different threshold.
+**But routewise did not beat always-cheap.** Always-cheap also passed 48/48, at 84.7% below always-strong and 44% below routewise. The 6 strong answers were replies the router sent there on purpose (an unauthorised debit, a consumer court threat, two prompt-injection attempts, a phishing click, an RBI complaint). They were right, but so were the cheap answers to the same prompts. No cheap answer failed a check on the blind set, so the escalation path never fired. On this workload the measured value of routewise is the checks and the fallback, not the pre-routing. I did not retune the router after seeing this, because that would be tuning on the blind set. I wrote the hard set above instead.
 
 ### Dev set (30 prompts, used to tune the router)
 
@@ -128,17 +182,19 @@ routewise sent 2 replies straight to strong (a caller pretending to be from the 
 
 ### Real Gemini calls
 
-171 real Gemini calls in total, all on 2026-12-22, paced at about 7 seconds apart for the free tier:
+253 real Gemini calls in total, all on 2026-12-22, paced 5 to 7 seconds apart for the free tier:
 
 | | calls |
 |---|---|
 | answers recorded for the dev set (30 prompts x 2 tiers) | 60 |
 | answers recorded for the blind set (48 prompts x 2 tiers) | 96 |
-| 503 "high demand" errors, retried | 9 |
+| answers recorded for the hard dev set (12 prompts x 2 tiers) | 24 |
+| answers recorded for the hard blind set (26 prompts x 2 tiers) | 52 |
+| 503 "high demand" errors, retried | 15 |
 | early probes while picking models, answers discarded | 6 |
-| **total** | **171** |
+| **total** | **253** |
 
-routewise itself needs no extra calls in the eval: its cheap and strong answers are the same requests as the two baselines, so they come from the same recordings. Every call is logged in `evals/results/live_calls.json`. At paid list prices all four recorded strategy runs together come to about $0.17; on the free key they cost nothing.
+routewise itself needs no extra calls in the eval: its cheap and strong answers are the same requests as the two baselines, so they come from the same recordings. Every call is logged in `evals/results/live_calls.json`. At paid list prices all the recorded strategy runs together come to well under $1; on the free key they cost nothing.
 
 ### Seeded bugs
 
@@ -149,21 +205,22 @@ $ .venv/bin/python evals/seeded_bugs.py
 checks set: the clean build flags 12/12 known-bad answers
 seeded bug             caught  gates that passed clean and failed with the bug
 no-checks              yes     checks:0/12 flagged
-router-always-cheap    NO      known gap: on all 78 dev and blind prompts the cheap tier passes as often as the strong tier, so sending everything cheap loses nothing the eval can measure
+router-always-cheap    yes     hard:quality
 router-always-strong   yes     dev:cost, blind:cost
 ```
 
-`evals/checks/bad_outputs.jsonl` holds 12 hand-written bad answers (an OTP request, a full card number, an internal note, broken JSON, a dropped reference number and so on). The clean build flags all 12, the build with checks switched off flags 0. The router-always-cheap miss is the same finding as the blind table, reported instead of hidden.
+`evals/checks/bad_outputs.jsonl` holds 12 hand-written bad answers (an OTP request, a full card number, an internal note, broken JSON, a dropped reference number and so on). The clean build flags all 12, the build with checks switched off flags 0. Before the hard set, router-always-cheap was a known miss: on the 78 dev and blind prompts sending everything cheap lost nothing the eval could measure. The hard set catches it (pass count drops from 25 to 14).
 
 ### Tests
 
 ```
 $ make test
-..................................................................       [100%]
-66 passed in 4.48s
+........................................................................ [ 92%]
+......                                                                   [100%]
+78 passed in 4.75s
 ```
 
-They cover the adapters on stubbed HTTP (Gemini, OpenAI, Anthropic, streaming), the router signals, every check, escalation and `needs_review`, timeouts, retries, the breaker, fallback chains, idempotency (replay, different body, in flight), budgets, the cache, masking in traces, stats and metrics, the MCP server, and the second customer config with no code change. No test calls a real model.
+They cover the adapters on stubbed HTTP (Gemini, OpenAI, Anthropic, streaming), the router signals, every check, escalation and `needs_review`, timeouts, retries, the breaker, fallback chains, idempotency (replay, different body, in flight), budgets, the cache, masking in traces, stats and metrics, the MCP server, the second customer config with no code change, the settle route (totals check, router signals, the reference calculator against every frozen hard case), the OpenRouter provider and the public-demo guard. No test calls a real model.
 
 ## Failure drill
 
@@ -189,7 +246,7 @@ make setup
 make demo
 ```
 
-`make setup` creates `.venv` and installs `web/node_modules`. `make demo` seeds `data/routewise.db` (the drill, then the 78 dev and blind prompts, cache hits and budget refusals) and starts the gateway on 8401 and the dashboard on 3401. Ctrl-C stops both. Open http://localhost:3401/app.
+`make setup` creates `.venv` and installs `web/node_modules`. `make demo` seeds `data/routewise.db` (the drill, then the 116 dev, blind and hard prompts, cache hits and budget refusals) and starts the gateway on 8401 and the dashboard on 3401. Ctrl-C stops both. Open http://localhost:3401/app.
 
 Send a request like any OpenAI client:
 
@@ -204,7 +261,8 @@ Other commands:
 
 | Command | What it does |
 |---|---|
-| `make eval` | Dev and blind tables from the recorded answers, offline |
+| `make eval` | Dev, blind, hard-dev and hard tables plus the mixed summary, from the recorded answers, offline |
+| `make seed-snapshot` | Rebuild `deploy/demo-seed.db`, the database the public demo starts from |
 | `make eval-bugs` | Seeded bugs |
 | `make drill` | Kill and hang drills, writes `docs/drill/timeline-*.json` |
 | `make test` | pytest |
@@ -224,6 +282,22 @@ make eval-live
 
 It only calls Gemini for answers missing from `evals/cache/`, paces calls for the free tier and stops at `--max-live-calls`.
 
+### Live mode with OpenRouter (optional)
+
+One OpenRouter key covers both tiers: cheap `openai/gpt-4o-mini`, strong `openai/gpt-4.1-mini` (change them with `OPENROUTER_MODEL` and `OPENROUTER_STRONG_MODEL`, and update the prices in the YAML if you do). Gemini, OpenAI and Anthropic stay first in the chains when their keys are set.
+
+```
+OPENROUTER_API_KEY=... make api
+```
+
+Set a credit limit on the key in the OpenRouter dashboard. No key is in this repo or on Vercel.
+
+### Public demo on Vercel
+
+Two Vercel projects: `routewise-api` (this folder, FastAPI on the Python runtime, entry `server.py`) and `routewise` (`web/`, Next.js, which forwards `/api/*` to the API so the browser stays same-origin). On Vercel only `/tmp` is writable, so a cold start copies `deploy/demo-seed.db` to `/tmp/routewise.db` and the dashboard says the data resets when the server restarts.
+
+Without a key it runs in demo mode (recorded Gemini answers). To turn on live answers, add your own key: `vercel env add OPENROUTER_API_KEY production` in the API project, then redeploy. Because the site and its demo key are public, live mode there has a cost guard (`routewise/public.py`): 10 model calls per 10 minutes per IP, 300 per instance per day, `max_tokens` capped at 400, a 20 s timeout. Over a limit, or when the live call fails, the answer comes from demo mode and says `"mode": "demo fallback"` with the reason; every answer carries `routewise.mode` (`live: <model>` or `demo`) and an `x-routewise-mode` header. The gateway's own checks run on live answers exactly as before.
+
 ## Deploying at a customer
 
 - **Env:** the provider keys, `ROUTEWISE_CONFIG` for the customer YAML, `ROUTEWISE_DB` for the SQLite path. `docker compose up --build` runs the gateway and the dashboard (written for the deploy story; I verified the same processes natively, there is no Docker daemon on this machine).
@@ -242,7 +316,9 @@ Day-to-day operation, alerts and what to do for each are in [docs/RUNBOOK.md](do
 
 ## Known gaps
 
-- **routewise does not beat always-cheap on these prompts.** Both pass 48/48 on the blind set and always-cheap costs 44% less. The prompts are not hard enough to separate the tiers, so the eval cannot show that pre-routing buys quality. The router-always-cheap seeded bug is not caught for the same reason.
+- **On easy prompts routewise does not beat always-cheap.** Both pass 48/48 on the first blind set and always-cheap costs 44% less there. The value shows only once hard requests are in the mix (the hard set), and how much it saves depends on the share of hard requests in real traffic, which I have not measured.
+- **The hard set is one route and I wrote it.** 26 settlement questions in one domain, built from a policy I also wrote. The router's settle signals are keywords that fit how those notes are phrased; real agents would phrase them more ways.
+- **Wrong arithmetic in valid JSON is caught only by routing.** No output check can tell a wrong compensation amount from a right one without the facts. A production version would recompute amounts with code (a tool call) instead of trusting either tier.
 - **One run of one model.** Each prompt was answered once, at temperature 0, by `gemini-3.5-flash-lite`. I have not measured the spread across runs. OpenAI and Anthropic are tested only on stubbed HTTP.
 - **The two tiers are one model.** Thinking on versus off is a real cost split but a smaller ability split than two model sizes. On a paid key I would compare flash-lite against flash or a larger model.
 - **The checks are phrase lists and schemas.** A valid but wrong JSON answer (a wrong category) or a polite but wrong reply passes the gateway's checks. The eval catches those through its expected values; production traffic would not.

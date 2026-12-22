@@ -20,8 +20,10 @@ def _retry_after(resp: httpx.Response) -> float | None:
 
 class OpenAIProvider(Provider):
     def __init__(self, name: str, base_url: str, api_key_env: str, timeout_s: float = 20.0,
-                 extra_body: dict | None = None, transport: httpx.AsyncBaseTransport | None = None):
+                 extra_body: dict | None = None, transport: httpx.AsyncBaseTransport | None = None,
+                 extra_headers: dict | None = None):
         self.name = name
+        self.extra_headers = extra_headers or {}
         self.base_url = base_url.rstrip("/")
         self.api_key_env = api_key_env
         self.timeout_s = timeout_s
@@ -39,7 +41,7 @@ class OpenAIProvider(Provider):
         key = os.environ.get(self.api_key_env, "")
         if not key:
             raise ProviderError(f"{self.api_key_env} is not set", status=None, retryable=False)
-        return {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        return {"Authorization": f"Bearer {key}", "Content-Type": "application/json", **self.extra_headers}
 
     def _body(self, req: ChatRequest, model: str, stream: bool) -> dict:
         body = {"model": model, "messages": req.messages, **self.extra_body}
@@ -115,6 +117,15 @@ class OpenAIProvider(Provider):
         except httpx.HTTPError as exc:
             raise ProviderError(f"connection failed: {type(exc).__name__}", retryable=True) from exc
         yield StreamChunk(done=True, input_tokens=prompt, output_tokens=output)
+
+
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
+
+
+def openrouter_headers() -> dict:
+    """OpenRouter asks apps to name themselves: the site URL and a title."""
+    site = os.environ.get("OPENROUTER_SITE_URL") or "https://github.com/jainampatel22/routewise"
+    return {"HTTP-Referer": site, "X-Title": "routewise"}
 
 
 class GeminiProvider(OpenAIProvider):

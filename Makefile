@@ -4,7 +4,7 @@ VPY := $(CURDIR)/$(VENV)/bin/python
 API_PORT ?= 8401
 WEB_PORT ?= 3401
 
-.PHONY: setup api web seed demo eval eval-live eval-bugs drill test mcp screenshots check-config clean
+.PHONY: setup api web seed seed-snapshot demo eval eval-live eval-bugs drill test mcp screenshots check-config clean
 
 $(VPY):
 	$(PY) -m venv $(VENV)
@@ -25,6 +25,13 @@ web: web/node_modules
 # Demo traffic: dev and blind prompts with recorded answers, cache hits, budget refusals, the drill.
 seed: $(VPY)
 	ROUTEWISE_MODE=demo $(VPY) scripts/seed_demo.py
+
+# The seeded database the public demo copies to /tmp on a cold start (seeding live takes ~40 s).
+seed-snapshot: $(VPY)
+	rm -f deploy/demo-seed.db*
+	ROUTEWISE_DB=$(CURDIR)/deploy/demo-seed.db ROUTEWISE_MODE=demo $(VPY) scripts/seed_demo.py
+	$(VPY) -c "import sqlite3; c = sqlite3.connect('deploy/demo-seed.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.execute('PRAGMA journal_mode=DELETE'); c.execute('VACUUM'); c.close()"
+	rm -f deploy/demo-seed.db-wal deploy/demo-seed.db-shm
 
 demo: setup seed
 	API_PORT=$(API_PORT) WEB_PORT=$(WEB_PORT) ./scripts/demo.sh

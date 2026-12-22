@@ -7,7 +7,8 @@ sys.path.insert(0, str(ROOT))
 
 # Tests never call a real model: force demo mode and hide any key from the environment.
 os.environ["ROUTEWISE_MODE"] = "demo"
-for name in ("GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+for name in ("GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "OPENROUTER_MODEL",
+             "OPENROUTER_STRONG_MODEL", "VERCEL", "ROUTEWISE_PUBLIC_DEMO"):
     os.environ.pop(name, None)
 
 import tempfile

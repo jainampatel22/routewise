@@ -10,10 +10,7 @@ RESULTS = ROOT / "evals" / "results"
 BUGS = ["no-checks", "router-always-cheap", "router-always-strong"]
 BAD = ROOT / "evals" / "checks" / "bad_outputs.jsonl"
 # A bug the eval cannot catch today, and why. Reported, not hidden; it does not fail the run.
-KNOWN_MISSES = {
-    "router-always-cheap": "on all 78 dev and blind prompts the cheap tier passes as often as the strong tier, "
-                           "so sending everything cheap loses nothing the eval can measure",
-}
+KNOWN_MISSES: dict[str, str] = {}
 
 
 def checks_catch_rate(bug: str | None) -> tuple[int, int]:
@@ -47,7 +44,7 @@ def main() -> int:
         bug_caught, _ = checks_catch_rate(bug)
         if bug_caught < clean_caught:
             caught_on.append(f"checks:{bug_caught}/{total} flagged")
-        for set_name in ("dev", "blind"):
+        for set_name in ("dev", "blind", "hard"):
             if not (RESULTS / f"{set_name}.json").exists():
                 continue
             subprocess.run([sys.executable, str(ROOT / "evals" / "run_eval.py"), "--set", set_name, "--bug", bug],

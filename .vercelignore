@@ -1,0 +1,14 @@
+.venv
+web
+docs
+tests
+drills/__pycache__
+**/__pycache__
+**/.pytest_cache
+data
+var
+evals/results/bug-*.json
+*.png
+.env
+.env.*
+.vercel
