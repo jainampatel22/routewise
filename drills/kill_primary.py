@@ -102,10 +102,11 @@ def main() -> None:
     db = args.db or str(Path(tempfile.mkdtemp()) / "drill.db")
     result = asyncio.run(drill(db, args.fault))
     summary = summarise(result)
-    out = ROOT / "docs" / "drill"
-    out.mkdir(parents=True, exist_ok=True)
-    name = f"timeline-{args.fault}{'-' + args.tag if args.tag else ''}.json"
-    (out / name).write_text(json.dumps({"fault": args.fault, "summary": summary, **result}, indent=1))
+    if not args.db:  # a run into the dashboard database (make seed) does not replace the documented drill
+        out = ROOT / "docs" / "drill"
+        out.mkdir(parents=True, exist_ok=True)
+        name = f"timeline-{args.fault}{'-' + args.tag if args.tag else ''}.json"
+        (out / name).write_text(json.dumps({"fault": args.fault, "summary": summary, **result}, indent=1))
     print(f"{'n':>3} {'t_s':>6} {'primary':>7} {'breaker':>9} {'served_by':>18} {'ms':>6}  path")
     for r in result["timeline"]:
         if r["n"] in range(KILL_AT - 2, KILL_AT + 4) or r["n"] in range(RESTORE_AT - 2, RESTORE_AT + 26) \

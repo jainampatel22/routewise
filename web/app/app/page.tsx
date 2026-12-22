@@ -25,7 +25,8 @@ export default function Overview() {
           value={s ? `${s.saved_pct}%` : null}
           note={s ? `${usd(s.cost_usd)} spent, ${usd(s.baseline_usd)} estimated baseline` : "loading"} />
         <Kpi label="Latency p50 / p95" icon={<Timer size={16} />}
-          value={s ? `${ms(s.p50_ms)} / ${ms(s.p95_ms)}` : null} note="model calls only, cache hits excluded" />
+          value={s ? `${ms(s.p50_ms)} / ${ms(s.p95_ms)}` : null}
+          note={s?.mode === "demo" ? "demo mode: mock replay latency. Real Gemini latency is on Evals" : "model calls only, cache hits excluded"} />
         <Kpi label="Escalation rate" icon={<Gauge size={16} />}
           value={s ? pct(s.escalation_rate) : null} note={s ? `${pct(s.strong_share)} of answers came from the strong tier` : "loading"} />
         <Kpi label="Fallback rate" icon={<GitFork size={16} />}

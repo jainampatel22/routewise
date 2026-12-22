@@ -1,0 +1,66 @@
+# Ankur Credit (fictional NBFC, small business loans): a second customer on the same code.
+# Different providers (OpenAI cheap, Anthropic strong), different routes, a stricter budget.
+customer: Ankur Credit (fictional)
+timezone: Asia/Kolkata
+mode: auto
+
+providers:
+  openai: {kind: openai, base_url: "https://api.openai.com/v1", api_key_env: OPENAI_API_KEY, timeout_s: 20}
+  anthropic: {kind: anthropic, api_key_env: ANTHROPIC_API_KEY, timeout_s: 30}
+  mock-primary: {kind: mock, latency_ms: 30, timeout_s: 2}
+  mock-backup: {kind: mock, latency_ms: 80, timeout_s: 2}
+
+models:
+  gpt-mini: {provider: openai, model: gpt-4o-mini, input_per_m: 0.15, output_per_m: 0.60}
+  claude-sonnet: {provider: anthropic, model: claude-sonnet-4-5, input_per_m: 3.00, output_per_m: 15.00}
+  mock-cheap: {provider: mock-primary, model: mock-cheap, input_per_m: 0.15, output_per_m: 0.60}
+  mock-cheap-backup: {provider: mock-backup, model: mock-cheap, input_per_m: 0.15, output_per_m: 0.60}
+  mock-strong: {provider: mock-primary, model: mock-strong, input_per_m: 3.00, output_per_m: 15.00}
+  mock-strong-backup: {provider: mock-backup, model: mock-strong, input_per_m: 3.00, output_per_m: 15.00}
+
+tiers:
+  cheap: {live: [gpt-mini], demo: [mock-cheap, mock-cheap-backup]}
+  strong: {live: [claude-sonnet], demo: [mock-strong, mock-strong-backup]}
+
+reliability:
+  retries: 1
+  backoff_base_s: 0.25
+  backoff_max_s: 4
+  breaker: {failure_threshold: 5, cooldown_s: 60}
+
+baseline:
+  model: claude-sonnet
+  output_multiplier: {}
+
+keys:
+  - {id: collections-desk, sha256: 75ef2b4cc62ca13ebce9e23e3cd12ceb83d4830309a1ffd4ed84ff52228a9ce3, daily_budget_usd: 2.0, soft_limit: 0.6}
+
+internal_terms: ["settlement floor", "write-off"]
+
+routes:
+  borrower-reply:
+    description: Reply to a borrower about EMIs, foreclosure and statements
+    guardrails: [not_empty, no_secret_request, no_pii_echo, no_internal_terms, max_words]
+    max_words: 140
+    router:
+      threshold: 1.5
+      margin: 0.5
+      signals:
+        - {type: keywords, weight: 2.0, words: [harass, legal notice, court, ombudsman, recovery agent]}
+        - {type: keywords, weight: 1.0, words: [settlement, foreclose, waive]}
+        - {type: long_input, weight: 1.0, over: 80}
+  collections-note:
+    description: Internal call note for the collections team (JSON)
+    escalate_on: [schema_failure]
+    guardrails: [not_empty]
+    json_schema:
+      type: object
+      required: [promise_to_pay, amount_inr, follow_up_date]
+      properties:
+        promise_to_pay: {type: boolean}
+        amount_inr: {type: [number, "null"]}
+        follow_up_date: {type: [string, "null"]}
+  default:
+    escalate_on: []
+    guardrails: []
+    cache: false

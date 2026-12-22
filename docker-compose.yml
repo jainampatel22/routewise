@@ -1,0 +1,21 @@
+services:
+  gateway:
+    build: .
+    env_file: .env
+    environment:
+      ROUTEWISE_DB: /data/routewise.db
+    volumes:
+      - routewise-data:/data
+    ports:
+      - "8401:8401"
+  web:
+    build:
+      context: ./web
+      args:
+        API_URL: http://gateway:8401
+    depends_on:
+      - gateway
+    ports:
+      - "3401:3401"
+volumes:
+  routewise-data:

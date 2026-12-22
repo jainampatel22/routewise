@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract transaction details from a Tijori Pay customer's support message. Today is 2026-12-22. Dates written with numbers are day first (DD/MM). If no year is given, the year is 2026.\n\nReturn only a JSON object, no prose, with exactly these keys:\n{\"utr\": string or null, \"amount_inr\": number or null, \"txn_date\": \"YYYY-MM-DD\" or null, \"counterparty_vpa\": string or null}\n\n- utr: the 12-digit UPI reference number (UTR, ref no, txn id, refund ref), digits only. null if none is given. A card number is never a UTR.\n- amount_inr: the amount of a single transaction in rupees, as a number.\n- txn_date: the date of the transaction or refund.\n- counterparty_vpa: the UPI ID of the other side (like name@bank). null if none is given.\n- If the message mentions several transactions, extract the one the customer says failed, is missing or is disputed.\n"
+   },
+   {
+    "role": "user",
+    "content": "Paid 2,450 to rahul.kirana@okaxis on 19/12 but it shows failed. UTR 635218904417"
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "{\"utr\": \"635218904417\", \"amount_inr\": 2450.0, \"txn_date\": \"2026-12-19\", \"counterparty_vpa\": \"rahul.kirana@okaxis\"}",
+  "input_tokens": 289,
+  "output_tokens": 66,
+  "finish_reason": "stop",
+  "latency_ms": 9952.9
+ }
+}

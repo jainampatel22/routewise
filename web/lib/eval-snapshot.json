@@ -1,0 +1,89 @@
+{
+ "evals": {
+  "dev": {
+   "always-cheap": {
+    "cases": 30,
+    "passed": 30,
+    "pass_rate": 1,
+    "cost_usd": 0.008318,
+    "cost_vs_strong": 0.151,
+    "p50_ms": 2574.6,
+    "p95_ms": 16075.8,
+    "strong_share": 0,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 0,
+    "by_route": {
+     "classify": "8/8",
+     "extract": "7/7",
+     "reply": "10/10",
+     "summarize": "5/5"
+    }
+   },
+   "always-strong": {
+    "cases": 30,
+    "passed": 30,
+    "pass_rate": 1,
+    "cost_usd": 0.055258,
+    "cost_vs_strong": 1,
+    "p50_ms": 7530,
+    "p95_ms": 12641.5,
+    "strong_share": 1,
+    "escalated": 0,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 0,
+    "by_route": {
+     "classify": "8/8",
+     "extract": "7/7",
+     "reply": "10/10",
+     "summarize": "5/5"
+    }
+   },
+   "routewise": {
+    "cases": 30,
+    "passed": 30,
+    "pass_rate": 1,
+    "cost_usd": 0.014926,
+    "cost_vs_strong": 0.27,
+    "p50_ms": 3614.7,
+    "p95_ms": 16075.8,
+    "strong_share": 0.1,
+    "escalated": 3,
+    "errors": 0,
+    "failed_flagged": 0,
+    "failed_silent": 0,
+    "by_route": {
+     "classify": "8/8",
+     "extract": "7/7",
+     "reply": "10/10",
+     "summarize": "5/5"
+    }
+   },
+   "gates": {
+    "quality": true,
+    "cost": true,
+    "silent_failures": true
+   }
+  },
+  "live_calls": 73,
+  "models": {
+   "cheap": "gemini-3.5-flash-lite (reasoning_effort none)",
+   "strong": "gemini-3.5-flash-lite (reasoning_effort high)"
+  }
+ },
+ "seededBugs": null,
+ "drill": {
+  "requests": 90,
+  "failed_requests": 0,
+  "requests_while_primary_down": 35,
+  "served_by_backup_while_down": 35,
+  "requests_that_paid_retries": 3,
+  "requests_that_skipped_primary_fast": 32,
+  "max_latency_while_down_ms": 1753,
+  "median_latency_while_down_ms": 93,
+  "first_request_on_primary_after_restore": 65,
+  "seconds_from_restore_to_primary": 3.47
+ }
+}

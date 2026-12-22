@@ -403,6 +403,222 @@
    "status": "ok",
    "latency_ms": 1017,
    "at": "2026-12-22T21:44:39"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 4800,
+   "at": "2026-12-22T21:44:48"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 963,
+   "at": "2026-12-22T21:44:49"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 6491,
+   "at": "2026-12-22T21:45:00"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 5400,
+   "at": "2026-12-22T21:45:05"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 945,
+   "at": "2026-12-22T21:45:06"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1660,
+   "at": "2026-12-22T21:45:12"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 9953,
+   "at": "2026-12-22T21:45:25"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1023,
+   "at": "2026-12-22T21:45:26"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 4500,
+   "at": "2026-12-22T21:45:35"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 5849,
+   "at": "2026-12-22T21:45:41"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 18936,
+   "at": "2026-12-22T21:46:00"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 14707,
+   "at": "2026-12-22T21:46:15"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 5267,
+   "at": "2026-12-22T21:46:20"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1062,
+   "at": "2026-12-22T21:46:21"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 9709,
+   "at": "2026-12-22T21:46:35"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1995,
+   "at": "2026-12-22T21:46:37"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1178,
+   "at": "2026-12-22T21:46:41"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 5769,
+   "at": "2026-12-22T21:46:51"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1685,
+   "at": "2026-12-22T21:46:52"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 4269,
+   "at": "2026-12-22T21:47:00"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 934,
+   "at": "2026-12-22T21:47:02"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 7963,
+   "at": "2026-12-22T21:47:14"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 4291,
+   "at": "2026-12-22T21:47:18"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 5590,
+   "at": "2026-12-22T21:47:24"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 8814,
+   "at": "2026-12-22T21:47:33"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 3468,
+   "at": "2026-12-22T21:47:36"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1296,
+   "at": "2026-12-22T21:47:39"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1477,
+   "at": "2026-12-22T21:47:44"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1521,
+   "at": "2026-12-22T21:47:49"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1760,
+   "at": "2026-12-22T21:47:55"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 6831,
+   "at": "2026-12-22T21:48:05"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 10057,
+   "at": "2026-12-22T21:48:15"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1899,
+   "at": "2026-12-22T21:48:17"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1136,
+   "at": "2026-12-22T21:48:21"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1618,
+   "at": "2026-12-22T21:48:26"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "latency_ms": 1015,
+   "at": "2026-12-22T21:48:31"
   }
  ],
  "busy_retries": 1
