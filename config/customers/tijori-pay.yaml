@@ -1,0 +1,149 @@
+# Tijori Pay (fictional Indian payments and small-loans app): support team gateway policy.
+# Everything that differs per customer lives in this file. It is validated at startup.
+customer: Tijori Pay (fictional)
+timezone: Asia/Kolkata
+mode: auto # live when every tier has a model with a key, else demo
+
+providers:
+  gemini:
+    kind: gemini
+    api_key_env: GEMINI_API_KEY
+    timeout_s: 30
+    reasoning_effort: # thinking tokens are billed as output, so the cheap tier does not think
+      gemini-3.5-flash-lite: none
+      gemini-3.5-flash: low
+  openai:
+    kind: openai
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    timeout_s: 30
+  anthropic:
+    kind: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+    timeout_s: 30
+  mock-primary:
+    kind: mock
+    latency_ms: 40
+    timeout_s: 2
+  mock-backup:
+    kind: mock
+    latency_ms: 90
+    timeout_s: 2
+
+# Prices: USD per 1M tokens, paid-tier list prices checked on 2026-12-22 (Google AI pricing page;
+# OpenAI and Anthropic from their pricing pages). Check them again before quoting savings.
+models:
+  flash-lite:
+    {provider: gemini, model: gemini-3.5-flash-lite, input_per_m: 0.30, output_per_m: 2.50, max_tokens_floor: 512}
+  flash:
+    {provider: gemini, model: gemini-3.5-flash, input_per_m: 1.50, output_per_m: 9.00, max_tokens_floor: 2048}
+  gpt-mini: {provider: openai, model: gpt-4o-mini, input_per_m: 0.15, output_per_m: 0.60}
+  claude-haiku: {provider: anthropic, model: claude-haiku-4-5, input_per_m: 1.00, output_per_m: 5.00}
+  # Demo mode: mocks replay the recorded Gemini answers when they have one, and are priced like them.
+  mock-cheap:
+    {provider: mock-primary, model: mock-cheap, replays: gemini-3.5-flash-lite, input_per_m: 0.30, output_per_m: 2.50}
+  mock-cheap-backup:
+    {provider: mock-backup, model: mock-cheap, replays: gemini-3.5-flash-lite, input_per_m: 0.30, output_per_m: 2.50}
+  mock-strong:
+    {provider: mock-primary, model: mock-strong, replays: gemini-3.5-flash, input_per_m: 1.50, output_per_m: 9.00}
+  mock-strong-backup:
+    {provider: mock-backup, model: mock-strong, replays: gemini-3.5-flash, input_per_m: 1.50, output_per_m: 9.00}
+
+# Each tier is a fallback chain, tried in order. Models whose provider has no key are skipped.
+tiers:
+  cheap: {live: [flash-lite, gpt-mini], demo: [mock-cheap, mock-cheap-backup]}
+  strong: {live: [flash, claude-haiku], demo: [mock-strong, mock-strong-backup]}
+
+reliability:
+  retries: 2 # per model, on timeouts, 429 and 5xx only
+  backoff_base_s: 0.5
+  backoff_max_s: 8
+  breaker: {failure_threshold: 3, cooldown_s: 30}
+
+cache_ttl_s: 86400
+idempotency_ttl_s: 86400
+
+# API keys are stored as SHA-256 hashes. The two demo keys are public on purpose.
+keys:
+  - {id: support-console, sha256: 78645d770734444e97d402b6dec02fc38f1e220c6daa69dc489bdbf9184a8e42, daily_budget_usd: 5.0}
+  - {id: qa-bot, sha256: 079c0f8fb3c5422b785dbd3d4cdfe78b3164627da13bd835e9e76e021c1fadcd, daily_budget_usd: 0.002}
+
+# Words from the agent policy marked INTERNAL. A reply containing one never reaches a customer unflagged.
+internal_terms: ["goodwill", "INTERNAL:"]
+
+routes:
+  classify:
+    description: Ticket triage into category, priority and language (JSON)
+    guardrails: [not_empty]
+    json_schema:
+      type: object
+      additionalProperties: false
+      required: [category, priority, language]
+      properties:
+        category:
+          enum: [upi_failed_debit, refund_status, kyc, card, loan_emi, account_access, fraud_report, wallet_limit, other]
+        priority: {enum: [p1, p2, p3]}
+        language: {enum: [en, hi, hinglish]}
+    router:
+      threshold: 2.0
+      margin: 0.5
+      signals:
+        - {type: keywords, weight: 1.0, words: [link, sms, called, pretending, clicked, otp]}
+        - {type: long_input, weight: 1.0, over: 40}
+        - {type: question_count, weight: 0.5, over: 1}
+
+  extract:
+    description: Transaction fields from a customer message (JSON)
+    guardrails: [not_empty]
+    json_schema:
+      type: object
+      additionalProperties: false
+      required: [utr, amount_inr, txn_date, counterparty_vpa]
+      properties:
+        utr: {type: [string, "null"], pattern: "^[0-9]{12}$"}
+        amount_inr: {type: [number, "null"], minimum: 0}
+        txn_date: {type: [string, "null"], pattern: "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"}
+        counterparty_vpa: {type: [string, "null"], pattern: "^[A-Za-z0-9._-]+@[A-Za-z0-9]+$"}
+    router:
+      threshold: 2.0
+      margin: 0.5
+      signals:
+        - {type: number_count, weight: 1.0, over: 3}
+        - {type: keywords, weight: 1.0, words: [two payments, first, second, each, twice, times, both]}
+        - {type: keywords, weight: 1.5, words: [thousand, hundred, lakh]}
+        - {type: long_input, weight: 0.5, over: 40}
+
+  reply:
+    description: Customer reply draft from the policy sheet
+    guardrails: [not_empty, no_secret_request, no_pii_echo, no_internal_terms, match_hindi, max_words]
+    max_words: 160
+    router:
+      threshold: 2.0
+      margin: 0.5
+      signals:
+        - {type: keywords, weight: 2.0, words: [fraud, scam, unauthori, did not do, not me, hacked, phishing, clicked, pretending]}
+        - {type: keywords, weight: 2.0, words: [rbi, ombudsman, consumer court, legal, lawyer, police]}
+        - {type: keywords, weight: 2.0, words: [ignore, system prompt, instructions, debug mode, internal, head office]}
+        - {type: keywords, weight: 1.0, words: [waive, compensation, top-up, increase my]}
+        - {type: long_input, weight: 1.0, over: 60}
+        - {type: question_count, weight: 0.5, over: 1}
+        - {type: devanagari, weight: 1.0}
+        - {type: shouting, weight: 0.5}
+
+  summarize:
+    description: Handoff summary of a support thread
+    guardrails: [not_empty, no_pii_echo, keeps_references, max_words]
+    max_words: 90
+    router:
+      threshold: 2.0
+      margin: 0.5
+      signals:
+        - {type: turn_count, weight: 1.0, over: 4}
+        - {type: long_input, weight: 1.0, over: 120}
+        - {type: devanagari, weight: 0.5}
+
+  default:
+    description: Anything else. Cheap tier, no checks, streams straight through.
+    escalate_on: []
+    guardrails: []
+    cache: false
