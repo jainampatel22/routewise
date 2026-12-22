@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: KYC pending 3 days.\nAgent Ravi: It was stuck, I pushed it to the review team, ticket KYC-2290.\nCustomer: thanks"
+   }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "high"
+ },
+ "completion": {
+  "text": "Customer KYC pending for 3 days. Agent Ravi forwarded the case to the review team under ticket KYC-2290. KYC approval remains pending.",
+  "input_tokens": 154,
+  "output_tokens": 649,
+  "finish_reason": "stop",
+  "latency_ms": 7734.4
+ }
+}

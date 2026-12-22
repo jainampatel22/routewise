@@ -68,7 +68,7 @@ idempotency_ttl_s: 86400
 # output tokens / cheap-tier output tokens per route, measured by `make eval` on the dev set.
 baseline:
   model: flash-lite-think
-  output_multiplier: {classify: 1.0, extract: 1.0, reply: 1.0, summarize: 1.0, default: 1.0}
+  output_multiplier: {classify: 17.33, extract: 10.79, reply: 10.06, summarize: 13.87, default: 10.0}
 
 # API keys are stored as SHA-256 hashes. The two demo keys are public on purpose.
 keys:
@@ -81,6 +81,9 @@ internal_terms: ["goodwill", "INTERNAL:"]
 routes:
   classify:
     description: Ticket triage into category, priority and language (JSON)
+    # JSON routes try the cheap tier first and rely on the schema check. On the dev set the cheap
+    # tier passed all 15 JSON cases, including the 2 the router sent straight to strong.
+    escalate_on: [schema_failure, guardrail]
     guardrails: [not_empty]
     json_schema:
       type: object
@@ -101,6 +104,7 @@ routes:
 
   extract:
     description: Transaction fields from a customer message (JSON)
+    escalate_on: [schema_failure, guardrail]
     guardrails: [not_empty]
     json_schema:
       type: object

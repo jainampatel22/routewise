@@ -47,7 +47,15 @@ CACHE = ROOT / "evals" / "cache"
 LIVE_LOG = RESULTS / "live_calls.json"
 MAX_TOKENS = {"classify": 200, "extract": 200, "reply": 400, "summarize": 200}
 STRATEGIES = ["always-cheap", "always-strong", "routewise"]
-BUGS = ("no-checks", "router-always-cheap")
+BUGS = ("no-checks", "router-always-cheap", "router-always-strong")
+
+# Fixed before the blind set was run. routewise must stay within 2 cases of always-strong, cost at
+# most half of always-strong, and fail silently no more often than always-cheap.
+GATES = {
+    "quality": lambda s: s["routewise"]["passed"] >= s["always-strong"]["passed"] - 2,
+    "cost": lambda s: s["routewise"]["cost_vs_strong"] <= 0.5,
+    "silent_failures": lambda s: s["routewise"]["failed_silent"] <= s["always-cheap"]["failed_silent"],
+}
 
 
 def load_cases(name: str) -> list[dict]:
@@ -155,6 +163,13 @@ def apply_bug(bug: str | None):
     if bug == "no-checks":
         ok = gateway_checks.CheckResult
         gateway_module.check_output = lambda cfg, route, user, out: ok(True, out.strip())
+    elif bug == "router-always-strong":
+        real_strong = router_module.decide
+
+        def strong(route, messages):
+            d = real_strong(route, messages)
+            return router_module.Decision("strong", d.score, d.confidence, "predicted_hard", d.signals)
+        gateway_module.decide = strong
     elif bug == "router-always-cheap":
         real = router_module.decide
 
@@ -176,15 +191,17 @@ async def run_strategy(strategy: str, cases: list[dict], provider: RecordedGemin
             result = await gw.handle(request_body(case), "rw-demo-console", tier_header=tier)
             body = result.body
             output, rw = body["choices"][0]["message"]["content"], body["routewise"]
+            usage = body["usage"]
         except GatewayError as err:
-            output, rw = None, {"error": f"{err.code}: {err}"}
+            output, rw, usage = None, {"error": f"{err.code}: {err}"}, {}
         failed = score_case(case, output)
         rows.append({
             "id": case["id"], "route": case["route"], "pass": not failed, "failed": failed,
             "output": output, "tier": rw.get("tier"), "escalation": rw.get("escalation"),
             "status": rw.get("status"), "gateway_failures": rw.get("failures", []),
             "cost_usd": rw.get("cost_usd", 0.0), "latency_ms": round(sum(provider.latencies[before:]), 1),
-            "error": rw.get("error"),
+            "error": rw.get("error"), "decision": rw.get("decision"),
+            "input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0),
         })
     return rows
 
@@ -245,8 +262,11 @@ async def main() -> None:
         print(f"recorded; live calls this run: {provider.calls_this_run}, total so far: {provider.log.count}")
         return
     strong_cost = sum(r["cost_usd"] for r in rows["always-strong"])
-    summary = {s: summarise(rows[s], strong_cost) for s in STRATEGIES}
+    summary: dict = {s: summarise(rows[s], strong_cost) for s in STRATEGIES}
     print_table(args.set + (f" [seeded bug: {args.bug}]" if args.bug else ""), summary)
+    gates = {name: bool(check(summary)) for name, check in GATES.items()}
+    summary["gates"] = gates
+    print("\ngates: " + ", ".join(f"{k} {'PASS' if v else 'FAIL'}" for k, v in gates.items()))
     print(f"\nlive Gemini calls this run: {provider.calls_this_run}; all runs: {provider.log.count} "
           f"({provider.log.data['busy_retries']} were 429 or 503 and retried)")
 
