@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: 640 failed to ramesh.dairy@okicici on 18 Dec, UTR 633301234567.\nAgent Neha: Raised dispute DSP-77001, waiting for bank.\nCustomer: ok"
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "Customer transferred 640 to ramesh.dairy@okicici on 18 Dec (UTR 633301234567) and it failed. Agent Neha raised dispute DSP-77001 and informed the customer they are waiting for bank response. The dispute resolution and refund are still pending.",
+  "input_tokens": 179,
+  "output_tokens": 72,
+  "finish_reason": "stop",
+  "latency_ms": 3838.1
+ }
+}

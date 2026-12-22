@@ -19,7 +19,7 @@ def build_providers(cfg: Config) -> dict[str, Provider]:
     for name, p in cfg.providers.items():
         if p.kind == "gemini":
             out[name] = GeminiProvider(name, api_key_env=p.api_key_env or "GEMINI_API_KEY", timeout_s=p.timeout_s,
-                                       base_url=p.base_url, reasoning_effort=p.reasoning_effort)
+                                       base_url=p.base_url)
         elif p.kind == "openai":
             out[name] = OpenAIProvider(name, p.base_url or "https://api.openai.com/v1",
                                        p.api_key_env or "OPENAI_API_KEY", p.timeout_s)

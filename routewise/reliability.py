@@ -93,8 +93,8 @@ class Caller:
         provider = self.providers[m.provider]
         breaker = self.breakers[m.provider]
         timeout = self.cfg.providers[m.provider].timeout_s
-        if m.max_tokens_floor and (req.max_tokens or 0) < m.max_tokens_floor:
-            req = ChatRequest(req.messages, m.max_tokens_floor, req.temperature, req.response_format)
+        max_tokens = max(req.max_tokens or 0, m.max_tokens_floor or 0) or None
+        req = ChatRequest(req.messages, max_tokens, req.temperature, req.response_format, m.reasoning_effort)
         retries = self.cfg.reliability.retries
         for attempt in range(retries + 1):
             try:
@@ -102,13 +102,15 @@ class Caller:
                 breaker.success()
                 return done, attempt
             except asyncio.TimeoutError:
-                err = ProviderError(f"timeout after {timeout}s", retryable=True)
+                err = ProviderError(f"timeout after {timeout}s", retryable=True, timeout=True)
             except ProviderError as exc:
                 err = exc
             if not err.retryable:  # our request or the answer was bad; the provider is not down
                 raise err
             breaker.failure()
-            if attempt == retries or not breaker.allow():
+            # A timeout already cost the caller the full wait, so it moves to the next model in the
+            # chain instead of waiting again here (found in the hang drill, docs/POSTMORTEM-drill.md).
+            if err.timeout or attempt == retries or not breaker.allow():
                 raise err
             await self.sleep(self._backoff(attempt, err))
         raise AssertionError("unreachable")

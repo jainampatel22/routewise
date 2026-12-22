@@ -58,9 +58,9 @@ def test_gemini_sets_reasoning_effort_and_counts_thinking_as_output():
         seen["body"] = json.loads(request.content)
         return httpx.Response(200, json=openai_ok(prompt=10, completion=3, total=40))
 
-    p = GeminiProvider(api_key_env="TEST_GEMINI_KEY", transport=transport(handler),
-                       reasoning_effort={"gemini-3.5-flash-lite": "none"})
-    done = run(p.complete(REQ, "gemini-3.5-flash-lite"))
+    p = GeminiProvider(api_key_env="TEST_GEMINI_KEY", transport=transport(handler))
+    req = ChatRequest(REQ.messages, 50, 0, reasoning_effort="none")
+    done = run(p.complete(req, "gemini-3.5-flash-lite"))
     assert seen["body"]["reasoning_effort"] == "none"
     assert done.output_tokens == 30  # 40 total - 10 prompt: thinking tokens are billed
 
@@ -91,7 +91,7 @@ def test_timeout_is_retryable():
     p = OpenAIProvider("openai", "https://x/v1", "TEST_OPENAI_KEY", transport=transport(handler))
     with pytest.raises(ProviderError) as err:
         run(p.complete(REQ, "m"))
-    assert err.value.retryable and err.value.kind == "unreachable"
+    assert err.value.retryable and err.value.kind == "timeout"
 
 
 def test_missing_key_is_not_retryable(monkeypatch):

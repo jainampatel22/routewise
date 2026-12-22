@@ -18,7 +18,6 @@ class ProviderConfig(BaseModel):
     api_key_env: str | None = None
     timeout_s: float = 30.0
     latency_ms: int = 5
-    reasoning_effort: dict[str, str] = Field(default_factory=dict)
 
 
 class ModelConfig(BaseModel):
@@ -28,6 +27,7 @@ class ModelConfig(BaseModel):
     output_per_m: float  # USD per 1M output tokens, thinking included
     replays: str | None = None  # mock only: real model whose recorded answers it replays
     max_tokens_floor: int | None = None  # thinking models need room or the answer comes back empty
+    reasoning_effort: str | None = None  # "none", "low", "medium", "high"; sent to providers that support it
 
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return input_tokens * self.input_per_m / 1e6 + output_tokens * self.output_per_m / 1e6
@@ -80,6 +80,15 @@ class ReliabilityConfig(BaseModel):
     breaker: BreakerConfig = Field(default_factory=BreakerConfig)
 
 
+class BaselineConfig(BaseModel):
+    """How the dashboard estimates "what if every request went to the strong tier".
+    A request served by the strong tier counts its real cost. A request served only by the cheap
+    tier is priced at the strong model with its output tokens times a per-route multiplier, measured
+    by `make eval` on the dev set (strong output tokens / cheap output tokens)."""
+    model: str
+    output_multiplier: dict[str, float] = Field(default_factory=dict)
+
+
 class KeyConfig(BaseModel):
     id: str
     sha256: str
@@ -99,6 +108,7 @@ class Config(BaseModel):
     cache_ttl_s: int = 86400
     idempotency_ttl_s: int = 86400
     keys: list[KeyConfig]
+    baseline: BaselineConfig
     internal_terms: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -114,6 +124,8 @@ class Config(BaseModel):
                 raise ValueError(f"tier {tier}: needs at least one demo model so the gateway runs without keys")
         if set(self.tiers) != {"cheap", "strong"}:
             raise ValueError("tiers must be exactly: cheap, strong")
+        if self.baseline.model not in self.models:
+            raise ValueError(f"baseline: unknown model {self.baseline.model}")
         if "default" not in self.routes:
             raise ValueError("routes must include 'default' for requests that name no route")
         return self

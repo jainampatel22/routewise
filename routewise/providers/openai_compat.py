@@ -49,6 +49,8 @@ class OpenAIProvider(Provider):
             body["temperature"] = req.temperature
         if req.response_format is not None:
             body["response_format"] = req.response_format
+        if req.reasoning_effort:
+            body["reasoning_effort"] = req.reasoning_effort
         if stream:
             body["stream"] = True
             body["stream_options"] = {"include_usage": True}
@@ -75,7 +77,7 @@ class OpenAIProvider(Provider):
                 resp = await client.post(f"{self.base_url}/chat/completions", headers=headers,
                                          json=self._body(req, model, stream=False))
         except httpx.TimeoutException as exc:
-            raise ProviderError(f"timeout after {self.timeout_s}s", retryable=True) from exc
+            raise ProviderError(f"timeout after {self.timeout_s}s", retryable=True, timeout=True) from exc
         except httpx.HTTPError as exc:
             raise ProviderError(f"connection failed: {type(exc).__name__}", retryable=True) from exc
         if resp.status_code != 200:
@@ -109,27 +111,19 @@ class OpenAIProvider(Provider):
                             if delta:
                                 yield StreamChunk(text=delta)
         except httpx.TimeoutException as exc:
-            raise ProviderError(f"timeout after {self.timeout_s}s", retryable=True) from exc
+            raise ProviderError(f"timeout after {self.timeout_s}s", retryable=True, timeout=True) from exc
         except httpx.HTTPError as exc:
             raise ProviderError(f"connection failed: {type(exc).__name__}", retryable=True) from exc
         yield StreamChunk(done=True, input_tokens=prompt, output_tokens=output)
 
 
 class GeminiProvider(OpenAIProvider):
-    """Gemini through its OpenAI-compatible endpoint. Models think by default, so the
-    reasoning effort is set per model and empty answers count as failures."""
+    """Gemini through its OpenAI-compatible endpoint. Models think by default and thinking tokens
+    are billed as output, so the gateway sends reasoning_effort from the model config, and an
+    empty answer (all tokens spent thinking) counts as a failure."""
 
     BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
     def __init__(self, name: str = "gemini", api_key_env: str = "GEMINI_API_KEY", timeout_s: float = 30.0,
-                 base_url: str | None = None, transport: httpx.AsyncBaseTransport | None = None,
-                 reasoning_effort: dict[str, str] | None = None):
+                 base_url: str | None = None, transport: httpx.AsyncBaseTransport | None = None):
         super().__init__(name, base_url or self.BASE_URL, api_key_env, timeout_s, transport=transport)
-        self.reasoning_effort = reasoning_effort or {}
-
-    def _body(self, req: ChatRequest, model: str, stream: bool) -> dict:
-        body = super()._body(req, model, stream)
-        effort = self.reasoning_effort.get(model)
-        if effort:
-            body["reasoning_effort"] = effort
-        return body

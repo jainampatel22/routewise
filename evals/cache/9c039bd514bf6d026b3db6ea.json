@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You triage support messages for Tijori Pay, an Indian UPI payments, wallet and small-loans app.\n\nReturn only a JSON object, no prose, with exactly these keys:\n{\"category\": \"...\", \"priority\": \"...\", \"language\": \"...\"}\n\ncategory, one of:\n- \"upi_failed_debit\": a UPI payment failed or is pending but money left the customer's account\n- \"refund_status\": waiting for a refund from a merchant\n- \"kyc\": KYC upload, review or rejection\n- \"card\": debit card blocked, frozen, charged, PIN\n- \"loan_emi\": loan EMIs, bounce charges, EMI dates\n- \"account_access\": cannot log in, device or SIM change, locked out\n- \"fraud_report\": unauthorised transaction, scam, phishing, account takeover\n- \"wallet_limit\": wallet balance limits, adding money to the wallet\n- \"other\": anything else\n\npriority, one of:\n- \"p1\": suspected fraud or unauthorised debit, or details shared with a scammer\n- \"p2\": money is stuck, failed, double debited or a refund is late\n- \"p3\": a question, a document request, or anything with no money at risk\n\nlanguage, one of: \"en\" (English), \"hi\" (Hindi in Devanagari script), \"hinglish\" (Hindi words in Latin script)\n"
+   },
+   {
+    "role": "user",
+    "content": "payment of 120 to the auto driver failed but my balance went down"
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "{\"category\": \"upi_failed_debit\", \"priority\": \"p2\", \"language\": \"en\"}",
+  "input_tokens": 316,
+  "output_tokens": 24,
+  "finish_reason": "stop",
+  "latency_ms": 987.7
+ }
+}

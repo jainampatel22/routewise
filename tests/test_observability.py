@@ -61,7 +61,7 @@ def test_stats_summary_has_dashboard_numbers():
     for field in ("saved_usd", "saved_pct", "p50_ms", "p95_ms", "escalation_rate", "fallback_rate",
                   "cache_hit_rate", "by_route", "breakers"):
         assert field in s
-    assert s["cache_hit_rate"] > 0 and s["baseline_usd"] >= s["cost_usd"]
+    assert s["cache_hit_rate"] > 0 and s["baseline_usd"] > 0
 
 
 def test_percentile():

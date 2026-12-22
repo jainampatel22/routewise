@@ -102,8 +102,7 @@ class Gateway:
         self.store = Store(db_path or os.environ.get("ROUTEWISE_DB") or ROOT / "data" / "routewise.db", cfg.timezone)
         self.keys = {k.sha256: k for k in cfg.keys}
         self.metrics = Metrics()
-        # "What if every call went to the strong tier": the price used for cost saved.
-        self.baseline_model = cfg.models[cfg.tiers["strong"].live[0]]
+        self.baseline_model = cfg.models[cfg.baseline.model]
 
     def health(self) -> dict:
         return {"status": "ok", "mode": self.cfg.resolved_mode(), "customer": self.cfg.customer,
@@ -124,9 +123,17 @@ class Gateway:
                                {"x-routewise-budget-remaining": "0"})
         return spent >= key.soft_limit * key.daily_budget_usd
 
-    def _cost(self, model_id: str, input_tokens: int, output_tokens: int) -> tuple[float, float]:
-        cost = self.cfg.models[model_id].cost(input_tokens, output_tokens)
-        return cost, self.baseline_model.cost(input_tokens, output_tokens)
+    def _cost(self, model_id: str, input_tokens: int, output_tokens: int) -> float:
+        return self.cfg.models[model_id].cost(input_tokens, output_tokens)
+
+    def _baseline(self, route: str, attempts: list) -> float:
+        """Estimated cost had this request gone straight to the strong tier (see BaselineConfig)."""
+        for tier, r, _ in attempts:
+            if tier == "strong":
+                return self._cost(r.model_id, r.done.input_tokens, r.done.output_tokens)
+        r = attempts[0][1]
+        mult = self.cfg.baseline.output_multiplier.get(route, 1.0)
+        return self.baseline_model.cost(r.done.input_tokens, round(r.done.output_tokens * mult))
 
     async def _tier_call(self, tier: str, req: ChatRequest) -> ChainResult:
         try:
@@ -233,11 +240,8 @@ class Gateway:
             check = check_output(self.cfg, route, user_text(req.messages), result.done.text)
             attempts.append(("strong", result, check))
 
-        cost = baseline = 0.0
-        for _, r, _ in attempts:
-            c, b = self._cost(r.model_id, r.done.input_tokens, r.done.output_tokens)
-            cost += c
-            baseline += b
+        cost = sum(self._cost(r.model_id, r.done.input_tokens, r.done.output_tokens) for _, r, _ in attempts)
+        baseline = self._baseline(route_name, attempts)
         self.store.add_spend(key.id, cost)
         in_tok = sum(r.done.input_tokens for _, r, _ in attempts)
         out_tok = sum(r.done.output_tokens for _, r, _ in attempts)
@@ -314,7 +318,7 @@ class Gateway:
             yield sse_chunk(cid, m.model, {}, finish="stop", usage=usage)
             yield "data: [DONE]\n\n"
             usage = usage or {"prompt_tokens": 0, "completion_tokens": 0}
-            cost, baseline = self._cost(model_id, usage["prompt_tokens"], usage["completion_tokens"])
+            cost = baseline = self._cost(model_id, usage["prompt_tokens"], usage["completion_tokens"])
             extra = {"route": route_name, "tier": tier, "model": model_id, "status": "ok", "failures": [],
                      "decision": {"reason": "passthrough", "score": 0.0}, "escalation": None,
                      "attempts": [{"tier": tier, "model": model_id, "ok": True, "failures": [], "path": path}],

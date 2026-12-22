@@ -47,7 +47,7 @@ class AnthropicProvider(Provider):
         try:
             return await client.post(f"{self.base_url}/v1/messages", headers=self._headers(), json=body)
         except httpx.TimeoutException as exc:
-            raise ProviderError(f"timeout after {self.timeout_s}s", retryable=True) from exc
+            raise ProviderError(f"timeout after {self.timeout_s}s", retryable=True, timeout=True) from exc
         except httpx.HTTPError as exc:
             raise ProviderError(f"connection failed: {type(exc).__name__}", retryable=True) from exc
 

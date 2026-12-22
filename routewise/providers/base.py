@@ -11,6 +11,7 @@ class ChatRequest:
     max_tokens: int | None = None
     temperature: float | None = None
     response_format: dict | None = None
+    reasoning_effort: str | None = None  # set by the gateway from the model config, not by clients
 
     def cache_fields(self) -> dict:
         return {
@@ -18,6 +19,7 @@ class ChatRequest:
             "max_tokens": self.max_tokens,
             "temperature": self.temperature,
             "response_format": self.response_format,
+            "reasoning_effort": self.reasoning_effort,
         }
 
 
@@ -44,14 +46,17 @@ class ProviderError(Exception):
     """A failed provider call. retryable says whether the same call may work later."""
 
     def __init__(self, message: str, status: int | None = None, retryable: bool = False,
-                 retry_after: float | None = None):
+                 retry_after: float | None = None, timeout: bool = False):
         super().__init__(message)
         self.status = status
         self.retryable = retryable
         self.retry_after = retry_after
+        self.timeout = timeout
 
     @property
     def kind(self) -> str:
+        if self.timeout:
+            return "timeout"
         if self.status == 429:
             return "rate_limited"
         if self.status is None:

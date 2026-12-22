@@ -47,7 +47,7 @@ class MockProvider(Provider):
             raise ProviderError("HTTP 429 (fault injected)", status=429, retryable=True, retry_after=0.01)
         if fault == "slow":
             await asyncio.sleep(self.timeout_s + 0.05)
-            raise ProviderError(f"timeout after {self.timeout_s}s (fault injected)", retryable=True)
+            raise ProviderError(f"timeout after {self.timeout_s}s (fault injected)", retryable=True, timeout=True)
         await asyncio.sleep(self.latency_ms / 1000)
 
         real_model = self.replay_models.get(model)

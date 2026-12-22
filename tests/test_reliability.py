@@ -117,7 +117,9 @@ def test_timeout_is_enforced():
     gw.providers["mock-primary"].timeout_s = 0.05
     mock.set_fault("mock-primary", "slow")
     r = run(gw.handle(body("slow one"), KEY))
-    assert r.body["routewise"]["attempts"][0]["path"][0]["outcome"] == "failed: unreachable"
+    path = r.body["routewise"]["attempts"][0]["path"]
+    assert path[0]["outcome"] == "failed: timeout" and path[1]["outcome"] == "ok"
+    assert gw.sleeps == []  # a timeout is not retried on the same model: it falls back at once
 
 
 def test_all_providers_down_is_503():

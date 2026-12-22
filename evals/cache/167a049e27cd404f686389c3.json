@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "request": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You summarise a Tijori Pay support thread for the next agent who picks it up.\n\nRules:\n- At most 60 words, in English, even if the thread is in Hindi or Hinglish.\n- Include: the customer's issue, amounts and every reference number (UTR, dispute id, ticket id, ARN), what was already done, and what is still pending.\n- No greeting, no advice to the customer, no headings.\n- Never copy a full card, Aadhaar or account number. Use the last 4 digits.\n"
+   },
+   {
+    "role": "user",
+    "content": "Customer: EMI date change please, 5th to 12th.\nAgent Leela: Done, your EMI date is now the 12th from January. This was your one allowed change.\nCustomer: great"
+   }
+  ],
+  "max_tokens": 512,
+  "temperature": 0,
+  "response_format": null,
+  "reasoning_effort": "none"
+ },
+ "completion": {
+  "text": "Customer requested to change their EMI date from the 5th to the 12th. Agent Leela successfully updated the EMI date to the 12th starting from January, noting this was the one allowed change. The customer acknowledged this confirmation. No reference numbers or monetary amounts were involved. Nothing is pending; the request is fully resolved.",
+  "input_tokens": 165,
+  "output_tokens": 70,
+  "finish_reason": "stop",
+  "latency_ms": 1099.3
+ }
+}

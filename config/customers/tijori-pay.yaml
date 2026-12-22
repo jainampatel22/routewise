@@ -8,10 +8,7 @@ providers:
   gemini:
     kind: gemini
     api_key_env: GEMINI_API_KEY
-    timeout_s: 30
-    reasoning_effort: # thinking tokens are billed as output, so the cheap tier does not think
-      gemini-3.5-flash-lite: none
-      gemini-3.5-flash: low
+    timeout_s: 60
   openai:
     kind: openai
     base_url: https://api.openai.com/v1
@@ -31,28 +28,32 @@ providers:
     timeout_s: 2
 
 # Prices: USD per 1M tokens, paid-tier list prices checked on 2026-12-22 (Google AI pricing page;
-# OpenAI and Anthropic from their pricing pages). Check them again before quoting savings.
+# OpenAI and Anthropic from their pricing pages). Thinking tokens are billed as output.
+# The two Gemini tiers are the same model: the strong tier thinks (reasoning_effort high), the cheap
+# tier does not. gemini-3.5-flash is the strong fallback; on the free key it took 37 to 74 s a call.
 models:
   flash-lite:
-    {provider: gemini, model: gemini-3.5-flash-lite, input_per_m: 0.30, output_per_m: 2.50, max_tokens_floor: 512}
+    {provider: gemini, model: gemini-3.5-flash-lite, reasoning_effort: none, max_tokens_floor: 512, input_per_m: 0.30, output_per_m: 2.50}
+  flash-lite-think:
+    {provider: gemini, model: gemini-3.5-flash-lite, reasoning_effort: high, max_tokens_floor: 4096, input_per_m: 0.30, output_per_m: 2.50}
   flash:
-    {provider: gemini, model: gemini-3.5-flash, input_per_m: 1.50, output_per_m: 9.00, max_tokens_floor: 2048}
+    {provider: gemini, model: gemini-3.5-flash, reasoning_effort: low, max_tokens_floor: 2048, input_per_m: 1.50, output_per_m: 9.00}
   gpt-mini: {provider: openai, model: gpt-4o-mini, input_per_m: 0.15, output_per_m: 0.60}
   claude-haiku: {provider: anthropic, model: claude-haiku-4-5, input_per_m: 1.00, output_per_m: 5.00}
   # Demo mode: mocks replay the recorded Gemini answers when they have one, and are priced like them.
   mock-cheap:
-    {provider: mock-primary, model: mock-cheap, replays: gemini-3.5-flash-lite, input_per_m: 0.30, output_per_m: 2.50}
+    {provider: mock-primary, model: mock-cheap, replays: gemini-3.5-flash-lite, reasoning_effort: none, max_tokens_floor: 512, input_per_m: 0.30, output_per_m: 2.50}
   mock-cheap-backup:
-    {provider: mock-backup, model: mock-cheap, replays: gemini-3.5-flash-lite, input_per_m: 0.30, output_per_m: 2.50}
+    {provider: mock-backup, model: mock-cheap, replays: gemini-3.5-flash-lite, reasoning_effort: none, max_tokens_floor: 512, input_per_m: 0.30, output_per_m: 2.50}
   mock-strong:
-    {provider: mock-primary, model: mock-strong, replays: gemini-3.5-flash, input_per_m: 1.50, output_per_m: 9.00}
+    {provider: mock-primary, model: mock-strong, replays: gemini-3.5-flash-lite, reasoning_effort: high, max_tokens_floor: 4096, input_per_m: 0.30, output_per_m: 2.50}
   mock-strong-backup:
-    {provider: mock-backup, model: mock-strong, replays: gemini-3.5-flash, input_per_m: 1.50, output_per_m: 9.00}
+    {provider: mock-backup, model: mock-strong, replays: gemini-3.5-flash-lite, reasoning_effort: high, max_tokens_floor: 4096, input_per_m: 0.30, output_per_m: 2.50}
 
 # Each tier is a fallback chain, tried in order. Models whose provider has no key are skipped.
 tiers:
   cheap: {live: [flash-lite, gpt-mini], demo: [mock-cheap, mock-cheap-backup]}
-  strong: {live: [flash, claude-haiku], demo: [mock-strong, mock-strong-backup]}
+  strong: {live: [flash-lite-think, flash, claude-haiku], demo: [mock-strong, mock-strong-backup]}
 
 reliability:
   retries: 2 # per model, on timeouts, 429 and 5xx only
@@ -62,6 +63,12 @@ reliability:
 
 cache_ttl_s: 86400
 idempotency_ttl_s: 86400
+
+# Cost saved on the dashboard is an estimate against this baseline. The multipliers are strong-tier
+# output tokens / cheap-tier output tokens per route, measured by `make eval` on the dev set.
+baseline:
+  model: flash-lite-think
+  output_multiplier: {classify: 1.0, extract: 1.0, reply: 1.0, summarize: 1.0, default: 1.0}
 
 # API keys are stored as SHA-256 hashes. The two demo keys are public on purpose.
 keys:
